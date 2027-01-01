@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync, mkdirSync, symlinkSync, realpathSync } from 'node:fs'
 import { mkdtempSync, writeFileSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
@@ -47,3 +49,40 @@ for (const cmd of [[process.execPath, 'install', '--offline'], ['node', 'check.m
   if (result.exitCode) throw Error(result.stderr.toString())
 }
 console.log('Verified', Object.keys(entries).length, 'local packages in', cwd)
+
+const imports: string[] = []
+for (const [name, spec] of Object.entries(entries)) {
+  const dir = resolve(cwd, 'node_modules', name)
+  const pkg = JSON.parse(readFileSync(resolve(dir, 'package.json'), 'utf8'))
+  assert.equal(pkg.license, 'MIT')
+  assert.equal(pkg.publishConfig.access, 'public')
+  assert(!pkg.private && pkg.repository.directory && pkg.sideEffects === false)
+  for (const [dependency, version] of Object.entries(pkg.dependencies)) {
+    const target = JSON.parse(readFileSync(resolve(cwd, 'node_modules', dependency, 'package.json'), 'utf8'))
+    assert.equal(version, target.version)
+  }
+  assert.equal(readFileSync(resolve(dir, 'LICENSE'), 'utf8'), readFileSync('LICENSE', 'utf8'))
+  assert(readFileSync(resolve(dir, 'README.md'), 'utf8').includes(name))
+  for (const [key, paths] of Object.entries<{types: string, import: string}>(pkg.exports)) {
+    for (const path of [paths.types, paths.import]) assert(existsSync(resolve(dir, path)), path)
+    imports.push(name + key.slice(1))
+  }
+  const check = Bun.spawnSync(['npm', 'pack', '--dry-run', '--offline', '--ignore-scripts', '--json', spec.slice(5)])
+  assert.equal(check.exitCode, 0, check.stderr.toString())
+  const [report] = JSON.parse(check.stdout.toString())
+  assert.equal(report.name, name)
+  assert.equal(report.version, pkg.version)
+  for (const {path} of report.files) assert(/^(LICENSE|README\.md|package\.json|dist\/[\w-]+\.(js|d\.ts))$/.test(path), path)
+}
+// Resolve optional peers only after the core-only runtime test.
+for (const peer of ['@types/react', 'react', 'react-hook-form', 'tinyasr-web', '@ozymandiasthegreat/vad']) {
+  const dest = resolve(cwd, 'node_modules', peer)
+  if (!existsSync(dest)) {
+    mkdirSync(resolve(dest, '..'), { recursive: true })
+    symlinkSync(realpathSync('node_modules/' + peer), dest, 'junction')
+  }
+}
+writeFileSync(resolve(cwd, 'consumer.ts'), imports.map((id, i) => "export * as api" + i + " from '" + id + "'").join('\n'))
+const check = Bun.spawnSync(['node', resolve('node_modules/typescript/bin/tsc'), '--strict', '--target', 'es2022', '--module', 'nodenext', '--noEmit', 'consumer.ts'], { cwd })
+assert.equal(check.exitCode, 0, check.stdout.toString() + check.stderr.toString())
+console.log('npm pack dry runs passed. Strict consumer compiled', imports.length, 'entry points.')
