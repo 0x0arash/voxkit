@@ -36,6 +36,7 @@
     "packages": "bun run build && bun tooling/build/pack.ts",
     "playground": "bun run build && vite apps/playground",
     "build:playground": "bun run build && vite build apps/playground",
-    "test:forms": "bun run build && node scripts/forms.mjs"
+    "test:forms": "bun run build && node scripts/forms.mjs",
+    "test:packages": "bun run packages && bun tooling/build/verify.ts"
   }
 }
