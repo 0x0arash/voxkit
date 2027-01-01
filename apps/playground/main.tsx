@@ -1,44 +1,140 @@
-import * as React from 'react'
+import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createVoice } from 'voxkit'
-import { VoiceProvider, useVoice } from 'voxkit/react'
 import { ProfileForm } from '@example/profile'
+import { exportCaptions, textField, type VoiceActivity } from 'voxkit'
+import { languages, type Language } from 'voxkit/tinyasr'
+import { VoiceProvider, useLiveCaptions, useVoice, useVoiceActivity, useVoiceClient,
+  useVoiceCommands, useVoiceInput, useVoiceModel } from 'voxkit/react'
+import { createCapture } from './capture.js'
 import './style.css'
 
-let speak: ((text: string) => void) | undefined
-const client = createVoice({
-  async cached() { return true },
-  async download() {},
-  async open(events) {
-    let text = ''
-    return {
-      async start() {
-        speak = phrase => {
-          text += (text ? ' ' : '') + phrase
-          events.final(text)
-        }
-      },
-      async stop() { speak = undefined },
+const Tools = lazy(async () => ({ default: (await import('voxkit/devtools/react')).VoiceDevtools }))
+const modes = ['Dictation', 'Voice form', 'Commands'] as const
+const names = new Intl.DisplayNames(['en'], { type: 'language', fallback: 'none' })
+function label(code: Language) {
+  try { return names.of(code) || code } catch { return code }
+}
+
+function Meter({ activity }: { activity: VoiceActivity }) {
+  const { speaking, level, status } = useVoiceActivity(activity)
+  const history = useRef<number[]>([])
+  const svg = useRef<SVGSVGElement>(null)
+  useEffect(() => {
+    if (status !== 'listening') history.current = []
+    const bars = svg.current!.children
+    const draw = () => {
+      const values = history.current
+      values.push(activity.getSnapshot().level)
+      if (values.length > bars.length) values.shift()
+      for (let i = 0; i < bars.length; i++) {
+        const rms = values[values.length - bars.length + i] ?? 0
+        const height = Math.max(3, Math.min(90, Math.sqrt(rms) * 160))
+        bars[i]?.setAttribute('height', String(height))
+        bars[i]?.setAttribute('y', String(48 - height / 2))
+      }
     }
-  },
-})
+    draw()
+    if (status !== 'listening') return
+    const id = setInterval(draw, 80)
+    return () => clearInterval(id)
+  }, [activity, status])
+  return <>
+    <svg className="meter" ref={svg} viewBox="0 0 360 96" aria-hidden="true">
+      {Array.from({ length: 60 }, (_, i) => <rect key={i} x={6*i} width="3.5" rx="2" />)}
+    </svg>
+    <div className="meter-label"><span>{status === 'error' ? 'Meter unavailable' : speaking ? 'Speech' : 'Input level'}</span>
+      <span>{level ? Math.round(20*Math.log10(level)) : '−∞'} dBFS</span></div>
+  </>
+}
+
+type Control = { active: boolean, start(): Promise<void>, stop(): Promise<void> }
+
+function Workspace({ activity, language, change }: {
+  activity: VoiceActivity, language: Language, change: (value: Language) => void
+}) {
+  const client = useVoiceClient()
+  const { status, error } = useVoice()
+  const model = useVoiceModel()
+  const [mode, setMode] = useState<typeof modes[number]>('Dictation')
+  const [notes, setNotes] = useState('')
+  const [color, setColor] = useState('Mint')
+  const [match, setMatch] = useState<string>()
+  const [tools, setTools] = useState(false)
+  const field = useRef<HTMLTextAreaElement>(null)
+  const input = useVoiceInput({ ...textField(() => field.current, setNotes), mode: 'append' })
+  const actions = {
+    'paint it blue': () => setColor('Blue'),
+    'paint it pink': () => setColor('Pink'),
+    'paint it mint': () => setColor('Mint'),
+  }
+  const commands = useVoiceCommands(actions, key => setMatch(key ?? 'No match'))
+  const { cues, text, partial } = useLiveCaptions()
+  const busy = !['idle','error'].includes(status)
+  const downloading = model.status === 'downloading'
+  const message = status === 'starting' ? downloading ? 'Loading model' : 'Opening microphone' : status
+  function controls(control: Control) {
+    return <section className="capture">
+      <div className="row"><strong>Microphone</strong><span className={'state ' + status}>{message}</span></div>
+      <label>Recognition language
+        <select disabled={busy} value={language} onChange={e => change(e.target.value as Language)}>
+          {languages.map(l => <option value={l} key={l}>{label(l)} · {l}</option>)}
+        </select>
+      </label>
+      <Meter activity={activity} />
+      <button className="record" disabled={status === 'stopping'} onClick={() => {
+        setMatch(undefined)
+        void (control.active ? control.stop() : control.start()).catch(console.error)
+      }}>
+        <span className={busy ? 'square' : 'circle'} />
+        {status === 'starting' ? 'Cancel' : busy ? 'Stop listening' : 'Start listening'}
+      </button>
+      {downloading ? <div className="progress"><progress value={model.progress} max={1} /> {Math.round(model.progress*100)}%</div> :
+        <p>{model.status === 'cached' ? 'Model ready on this device.' : 'First use downloads a language model (about 30–38 MiB). Allow microphone access when prompted.'}</p>}
+      {error && <p role="alert">{error.name === 'NotAllowedError' ? 'Allow microphone access in your browser settings, then retry.' : error.message}</p>}
+    </section>
+  }
+  return <>
+    <nav aria-label="Interaction">{modes.map(name =>
+      <button key={name} disabled={busy} aria-pressed={mode === name} onClick={() => setMode(name)}>{name}</button>)}</nav>
+    <div className="workspace">
+      {mode === 'Voice form' ? <ProfileForm controls={controls} /> : <>
+        {controls(mode === 'Dictation' ? input : commands)}
+        {mode === 'Dictation' ? <section className="notes">
+          <div className="row"><h2>Voice notes</h2><button disabled={!notes || busy} onClick={() => setNotes('')}>Clear</button></div>
+          <textarea ref={field} dir="auto" aria-label="Voice notes" placeholder="Speak to add a note, or type here…" value={notes} onChange={e => setNotes(e.target.value)} />
+          <div className="row"><small>{notes.length} characters</small><button disabled={!notes} onClick={() => void navigator.clipboard.writeText(notes)}>Copy text</button></div>
+        </section> : <section>
+          <h2>Color commands</h2><p>Choose English and say one of these phrases.</p>
+          <div className={'swatch ' + color}>{color}</div>
+          {Object.keys(actions).map(key => <span className="phrase" key={key}>“{key}”</span>)}
+          <p role="status">{match}</p>
+        </section>}
+      </>}
+    </div>
+    <section className="transcript">
+      <div className="row"><h2>Live captions</h2><div>{(['vtt','srt'] as const).map(format =>
+        <button key={format} disabled={!cues.length} onClick={() => {
+          const a = document.createElement('a')
+          a.href = URL.createObjectURL(new Blob([exportCaptions(cues, format)], { type: 'text/plain' }))
+          a.download = 'voxkit.' + format
+          a.click()
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+        }}>↓ {format.toUpperCase()}</button>)}</div></div>
+      <p dir="auto" aria-live="polite">{text || (!partial && 'Your transcript will appear here.')} <em>{partial}</em></p>
+    </section>
+    <button className="toggle" aria-expanded={tools} onClick={() => setTools(!tools)}>{tools ? 'Hide' : 'Show'} DevTools</button>
+    {tools && <Suspense fallback="Opening DevTools…"><Tools client={client} activity={activity} /></Suspense>}
+  </>
+}
 
 function Playground() {
-  const status = useVoice(s => s.status)
-  const [text, setText] = React.useState('')
+  const [language, setLanguage] = useState<Language>('en')
+  const { client, activity } = useMemo(() => createCapture(language), [language])
   return <main>
-    <header>VOXKIT / 0.4 <span>{status}</span></header>
-    <h1>Voice form playground</h1>
-    <p>Start a session, then send one phrase at a time. Try “Alex”, “31” and “submit form”. This simulation runs locally without a microphone.</p>
-    <ProfileForm />
-    <form onSubmit={e => {
-      e.preventDefault()
-      if (text.trim()) speak?.(text.trim())
-      setText('')
-    }}>
-      <label>Simulated speech<input value={text} onChange={e => setText(e.target.value)} /></label>
-      <button disabled={status !== 'listening' || !text.trim()}>Send phrase</button>
-    </form>
+    <header><div><b>◖ıı◗</b> voxkit <small>v0.5</small></div><span>On-device recognition</span></header>
+    <h1>Speech playground</h1>
+    <p>Try TinyASR in your browser. Audio stays on this device.</p>
+    <VoiceProvider client={client}><Workspace activity={activity} language={language} change={setLanguage} /></VoiceProvider>
   </main>
 }
-createRoot(document.getElementById('root')!).render(<VoiceProvider client={client}><Playground /></VoiceProvider>)
+createRoot(document.getElementById('root')!).render(<Playground />)

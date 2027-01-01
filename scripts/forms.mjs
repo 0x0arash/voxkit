@@ -1,29 +1,49 @@
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
+import assert from 'node:assert/strict'
+import { resolve } from 'node:path'
 
 const server = await createServer({ root: 'apps/playground', server: { host: '127.0.0.1' } })
 await server.listen()
 let browser
 try {
-  browser = await chromium.launch({ channel: 'chrome' })
+  const wav = process.env.VOXKIT_TEST_WAV
+  browser = await chromium.launch({ channel: 'chrome', args: [
+    '--disable-extensions', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
+    ...(wav ? ['--use-file-for-fake-audio-capture=' + resolve(wav)] : []),
+  ] })
   const page = await browser.newPage()
-  page.setDefaultTimeout(5000)
+  page.setDefaultTimeout(7000)
   page.on('pageerror', e => console.error(e.message))
+  const remote = []
+  page.on('request', r => { if (r.url().startsWith('https:')) remote.push(r.url()) })
   await page.goto(server.resolvedUrls.local[0])
-  await page.getByText('Start session').click()
-  const speak = async phrase => {
-    await page.getByLabel('Simulated speech').fill(phrase)
-    await page.getByText('Send phrase').click()
-  }
-  await speak('Alex')
-  await speak('bad')
-  await page.getByRole('alert').waitFor()
-  await speak('31')
-  await speak('submit form')
+  await page.getByText('Voice form', { exact: true }).click()
+  await page.getByLabel('Full name').fill('Alex')
+  await page.getByLabel('Age', { exact: true }).fill('31')
+  await page.getByText('Review').click()
   await page.getByText('Confirm profile').click()
   await page.getByText('Confirmed Alex, age 31.').waitFor()
-  await page.getByText('Stop session').click()
-  console.log('Voice form playground verified')
+  await page.getByText('Dictation', { exact: true }).click()
+  await page.getByText('Show DevTools').click()
+  await page.getByText('Voxkit DevTools').waitFor()
+  await page.getByText('Pause', { exact: true }).click()
+  await page.getByText('Resume').click()
+  await page.setViewportSize({ width: 375, height: 850 })
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  assert.equal(remote.length, 0)
+  if (wav) {
+    await page.getByText('Start listening').click()
+    const stop = page.getByText('Stop listening')
+    await stop.or(page.getByRole('alert')).first().waitFor({ timeout: 90000 })
+    if (!await stop.isVisible()) throw Error(await page.getByRole('alert').first().innerText())
+    await page.waitForFunction(() => document.querySelector('textarea').value.trim(), undefined, { timeout: 20000 })
+    await stop.click()
+    await page.getByText('Start listening').waitFor()
+    console.log('Recognized:', (await page.getByRole('textbox', { name: 'Voice notes' }).inputValue()).slice(0,120))
+    assert(await page.getByText('↓ SRT').isEnabled())
+  }
+  console.log('Playground verified')
 } finally {
   await browser?.close()
   await server.close()
