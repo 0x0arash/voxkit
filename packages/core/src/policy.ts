@@ -24,11 +24,11 @@ export function deadlines(options: SessionOptions, stop: () => void, timeout: ()
   let maximum: ReturnType<typeof setTimeout> | undefined
   let quiet: ReturnType<typeof setTimeout> | undefined
   const startup = options.startupTimeout ? setTimeout(timeout, options.startupTimeout) : undefined
-  function activity(value = false) {
-    speaking = value
+  function activity(value?: boolean) {
+    if (value !== undefined) speaking = value
     if (!active || !options.autoStopAfterSilence) return
     clearTimeout(quiet)
-    if (!value) quiet = setTimeout(stop, options.autoStopAfterSilence)
+    if (!speaking) quiet = setTimeout(stop, options.autoStopAfterSilence)
   }
   function pause() {
     clearTimeout(startup)

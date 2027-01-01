@@ -2,7 +2,7 @@ import { createVoice, type VoiceAdapter, type TimedWord } from '@voxkit/core'
 import { createVoiceActivity, type ActivityAdapter, type ActivityOptions } from '@voxkit/activity'
 
 export type VoiceStep = (
-  | { type: 'start' | 'stop' }
+  | { type: 'start' | 'stop' | 'cancel' | 'pause' | 'resume' }
   | { type: 'partial' | 'final' | 'speak', text: string, words?: readonly TimedWord[] }
   | { type: 'error', error: Error }
 ) & { afterMs?: number }
@@ -44,6 +44,7 @@ export function createVoiceMock(options: MockOptions = {}) {
           live = events
           text = ''
         },
+        setPaused() { /* Mock sessions have no physical input to mute. */ },
         async stop() {
           if (live !== events) return
           live = undefined
@@ -58,6 +59,7 @@ export function createVoiceMock(options: MockOptions = {}) {
     return live
   }
   function final(value: string, words?: readonly TimedWord[]) {
+    if (client.getSnapshot().status === 'paused') return
     const events = sink()
     text = value
     events.final(value, words)
@@ -78,7 +80,7 @@ export function createVoiceMock(options: MockOptions = {}) {
       if (delay && wait) await wait(delay)
       switch (step.type) {
         case 'start': await client.start(); break
-        case 'stop': await client.stop(); break
+        case 'cancel': case 'pause': case 'resume': case 'stop': await client[step.type](); break
         case 'partial': partial(step.text, step.words); break
         case 'final': final(step.text, step.words); break
         case 'speak': speak(step.text, step.words); break

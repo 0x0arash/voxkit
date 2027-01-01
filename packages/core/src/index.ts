@@ -1,5 +1,4 @@
 import { store } from './store.js'
-
 import { VoiceError, voiceError } from './errors.js'
 import { deadlines, checkLimits, type SessionOptions } from './policy.js'
 
@@ -190,12 +189,12 @@ export function createVoice(adapter: VoiceAdapter, options: VoiceOptions = {}): 
       activity(speaking) { if (!signal.aborted) clock.activity(speaking) },
       partial(partial, draft = []) {
         if (signal.aborted || state.getSnapshot().status === 'paused') return
-        if (partial) clock.activity()
+        if (partial && config.autoStopAfterSilence) clock.activity()
         update({ partial, draft })
       },
       final(text, words = []) {
         if (current !== owner || discard) return
-        clock.activity()
+        if (config.autoStopAfterSilence) clock.activity()
         update({ text, words, partial: '', draft: [] })
         if (text && config.continuous === false) finish()
       },
@@ -238,7 +237,7 @@ export function createVoice(adapter: VoiceAdapter, options: VoiceOptions = {}): 
   async function setPaused(paused: boolean) {
     if (state.getSnapshot().status !== (paused ? 'listening' : 'paused')) return
     if (!session?.setPaused) throw new VoiceError('unsupported-operation', 'This adapter cannot pause capture')
-    session.setPaused(paused)
+    try { session.setPaused(paused) } catch (reason) { throw voiceError(reason) }
     if (paused) timers?.pause()
     else timers?.resume()
     update({ status: paused ? 'paused' : 'listening' })
@@ -254,7 +253,7 @@ export function createVoice(adapter: VoiceAdapter, options: VoiceOptions = {}): 
     ...state, model, start, stop, cancel, fail,
     pause: () => setPaused(true), resume: () => setPaused(false),
     toggle: () => current ? stop() : start(),
-    dispose() { model.cancel(); return stop() },
+    dispose() { model.cancel(); return state.getSnapshot().status === 'starting' ? cancel() : stop() },
   }
 }
 

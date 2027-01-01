@@ -256,15 +256,21 @@ export function withMicrophone(microphone: Microphone, adapter: VoiceAdapter): V
     async open(events) {
       const lease = await microphone.acquire(events.error, events.signal)
       try {
+        events.signal.throwIfAborted()
+        events.signal.addEventListener('abort', lease.release, { once: true })
         const session = await adapter.open({ ...events, stream: lease.stream })
         return {
-          start: () => session.start(),
+          async start() {
+            await session.start()
+            events.signal.removeEventListener('abort', lease.release)
+          },
           setPaused: lease.setPaused,
           async stop() {
             try { await session.stop() } finally { lease.release() }
           },
         }
       } catch (error) {
+        events.signal.removeEventListener('abort', lease.release)
         lease.release()
         throw error
       }
