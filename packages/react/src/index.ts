@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, createElement, useContext, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react'
+import { createVoiceForm, type FormAdapter, type VoiceFields, type VoiceFormOptions } from '@voxkit/forms'
 import type { VoiceActivity, ActivityState } from '@voxkit/activity'
 import { createLiveCaptions, type LiveCaptionOptions, type CaptionState } from '@voxkit/captions'
 import { createVoiceInput, type VoiceInputOptions } from '@voxkit/input'
@@ -123,4 +124,34 @@ export function useLiveCaptions(options?: LiveCaptionOptions): CaptionState {
     return captions.dispose
   }, [captions])
   return useSnapshot(captions, identity)
+}
+
+export function useVoiceForm<T extends object, const K extends Extract<keyof T, string>>(
+  adapter: FormAdapter<T>, fields: VoiceFields<NoInfer<T>, K>, options: VoiceFormOptions = {},
+) {
+  const client = useVoiceClient()
+  const latest = useLatest({ adapter, fields })
+  const { autoAdvance = true, commands = true } = options
+  const schema = JSON.stringify((Object.keys(fields) as K[]).map(key => [key, fields[key].label]))
+  const form = useMemo(() => {
+    // Keep an active session across inline parser, validator and adapter changes.
+    const rules = Object.create(null) as VoiceFields<T, K>
+    for (const [key, label] of JSON.parse(schema) as [K, string | null][]) {
+      rules[key] = {
+        label: label ?? key,
+        parse: text => latest.current.fields[key].parse(text),
+        validate: (value, signal) => latest.current.fields[key].validate?.(value, signal),
+      }
+    }
+    return createVoiceForm<T, K>(client, {
+      read: name => latest.current.adapter.read(name),
+      write: (name, value) => latest.current.adapter.write(name, value),
+      focus: name => latest.current.adapter.focus?.(name),
+      error: (name, message) => latest.current.adapter.error?.(name, message),
+      validate: name => latest.current.adapter.validate?.(name) ?? true,
+    }, rules, { autoAdvance, commands })
+  }, [client, schema, latest, autoAdvance, commands])
+  const snapshot = useSnapshot(form, identity)
+  const control = useControl(form)
+  return { ...form, ...snapshot, ...control }
 }
