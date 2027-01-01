@@ -2,9 +2,14 @@
 
 import { createElement, useEffect, useRef } from 'react'
 import type { Voice } from '@voxkit/core'
-import { createVoiceInspector, mountDevtools, type InspectorOptions } from './index.js'
+import { createVoiceInspector, mountDevtools, type InspectorOptions, type VoiceInspector } from './index.js'
 
-export function VoiceDevtools({ client, activity, limit = 80, includeText = false, now }: InspectorOptions & { client: Voice }) {
+export interface VoiceDevtoolsProps extends InspectorOptions {
+  client: Voice
+  onInspector?(inspector: VoiceInspector | null): void
+}
+
+export function VoiceDevtools({ client, activity, limit = 80, includeText = false, now, onInspector }: VoiceDevtoolsProps) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const inspector = createVoiceInspector(client, {
@@ -12,7 +17,8 @@ export function VoiceDevtools({ client, activity, limit = 80, includeText = fals
     })
     inspector.connect()
     const unmount = mountDevtools(ref.current!, inspector)
-    return () => { unmount(); inspector.dispose() }
-  }, [client, activity, limit, includeText, now])
+    onInspector?.(inspector)
+    return () => { onInspector?.(null); unmount(); inspector.dispose() }
+  }, [client, activity, limit, includeText, now, onInspector])
   return createElement('div', { ref })
 }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
+import type { VoiceInspector } from 'voxkit/devtools'
 import { ProfileForm } from '@example/profile'
 import { exportCaptions, textField, type VoiceActivity } from 'voxkit'
 import { languages, type Language } from 'voxkit/tinyasr'
@@ -59,6 +60,7 @@ function Workspace({ activity, language, change }: {
   const [notes, setNotes] = useState('')
   const [color, setColor] = useState('Mint')
   const [match, setMatch] = useState<string>()
+  const [inspector, setInspector] = useState<VoiceInspector | null>(null)
   const [tools, setTools] = useState(false)
   const field = useRef<HTMLTextAreaElement>(null)
   const input = useVoiceInput({ ...textField(() => field.current, setNotes), mode: 'append' })
@@ -67,7 +69,10 @@ function Workspace({ activity, language, change }: {
     'paint it pink': () => setColor('Pink'),
     'paint it mint': () => setColor('Mint'),
   }
-  const commands = useVoiceCommands(actions, key => setMatch(key ?? 'No match'))
+  const commands = useVoiceCommands(actions, key => {
+    setMatch(key ?? 'No match')
+    inspector?.command(key)
+  })
   const { cues, text, partial } = useLiveCaptions()
   const busy = !['idle','error'].includes(status)
   const downloading = model.status === 'downloading'
@@ -123,7 +128,7 @@ function Workspace({ activity, language, change }: {
       <p dir="auto" aria-live="polite">{text || (!partial && 'Your transcript will appear here.')} <em>{partial}</em></p>
     </section>
     <button className="toggle" aria-expanded={tools} onClick={() => setTools(!tools)}>{tools ? 'Hide' : 'Show'} DevTools</button>
-    {tools && <Suspense fallback="Opening DevTools…"><Tools client={client} activity={activity} /></Suspense>}
+    {tools && <Suspense fallback="Opening DevTools…"><Tools onInspector={setInspector} client={client} activity={activity} /></Suspense>}
   </>
 }
 
