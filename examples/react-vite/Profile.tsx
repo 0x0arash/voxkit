@@ -2,8 +2,8 @@
 
 import { useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
-import { useVoiceForm } from 'voxkit/react'
-import { reactHookForm } from 'voxkit/react-hook-form'
+import { useVoiceForm } from '@voxkit/react'
+import { reactHookForm } from '@voxkit/react-hook-form'
 
 type Profile = { name: string, age: number }
 

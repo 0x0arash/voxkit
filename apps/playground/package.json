@@ -3,12 +3,20 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "voxkit": "workspace:*",
     "react": "19.3.1",
     "@example/profile": "workspace:*",
     "react-dom": "19.3.1",
     "tinyasr-web": "0.5.2",
-    "@ozymandiasthegreat/vad": "2.0.7"
+    "@ozymandiasthegreat/vad": "2.0.7",
+    "@voxkit/activity": "workspace:*",
+    "@voxkit/captions": "workspace:*",
+    "@voxkit/commands": "workspace:*",
+    "@voxkit/core": "workspace:*",
+    "@voxkit/devtools": "workspace:*",
+    "@voxkit/input": "workspace:*",
+    "@voxkit/react": "workspace:*",
+    "@voxkit/tinyasr": "workspace:*",
+    "@voxkit/webrtc": "workspace:*"
   },
   "devDependencies": {
     "vite": "8.4.6"

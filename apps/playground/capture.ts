@@ -1,6 +1,7 @@
-import { createVoice, createVoiceActivity, type Session } from 'voxkit'
-import { tinyasr, type Language } from 'voxkit/tinyasr'
-import { webRTCActivity } from 'voxkit/webrtc'
+import { createVoice, type Session } from '@voxkit/core'
+import { createVoiceActivity } from '@voxkit/activity'
+import { tinyasr, type Language } from '@voxkit/tinyasr'
+import { webRTCActivity } from '@voxkit/webrtc'
 
 export function createCapture(language: Language) {
   let stream: MediaStream | undefined

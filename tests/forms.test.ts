@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { createVoiceForm, type FormAdapter } from 'voxkit/forms'
+import { createVoiceForm, type FormAdapter } from '@voxkit/forms'
 import { session } from './session.js'
 
 function setup() {

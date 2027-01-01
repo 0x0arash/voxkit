@@ -29,9 +29,7 @@ for (const { name, version } of packages) {
   const permission = grants?.data?.[name]
   let access: string
   if (result.code === 'E404' && !permission) {
-    access = name.startsWith('@voxkit/')
-      ? role ? 'No visible package. Org member can create scoped packages.' : 'No visible package. Org role unverified.'
-      : 'No visible unscoped package. First publication eligibility unconfirmed.'
+    access = role ? 'No visible package. Org member can create scoped packages.' : 'No visible package. Org role unverified.'
   } else if (result.data) {
     const versions = [result.data].flat()
     access = String(permission ?? 'no confirmed grant')

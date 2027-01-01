@@ -1,6 +1,6 @@
 import { test, expect } from 'bun:test'
-import { createVoiceMock, createActivityMock } from 'voxkit/testing'
-import { createLiveCaptions } from 'voxkit'
+import { createVoiceMock, createActivityMock } from '@voxkit/testing'
+import { createLiveCaptions } from '@voxkit/captions'
 
 test('mock replays timed batches through the real client and captions', async () => {
   const mock = createVoiceMock({ cached: false })

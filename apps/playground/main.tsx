@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
-import type { VoiceInspector } from 'voxkit/devtools'
+import type { VoiceInspector } from '@voxkit/devtools'
 import { ProfileForm } from '@example/profile'
-import { exportCaptions, textField, type VoiceActivity } from 'voxkit'
-import { languages, type Language } from 'voxkit/tinyasr'
+import { exportCaptions } from '@voxkit/captions'
+import { textField } from '@voxkit/input'
+import { type VoiceActivity } from '@voxkit/activity'
+import { languages, type Language } from '@voxkit/tinyasr'
 import { VoiceProvider, useLiveCaptions, useVoice, useVoiceActivity, useVoiceClient,
-  useVoiceCommands, useVoiceInput, useVoiceModel } from 'voxkit/react'
+  useVoiceCommands, useVoiceInput, useVoiceModel } from '@voxkit/react'
 import { createCapture } from './capture.js'
 import './style.css'
 
-const Tools = lazy(async () => ({ default: (await import('voxkit/devtools/react')).VoiceDevtools }))
+const Tools = lazy(async () => ({ default: (await import('@voxkit/devtools/react')).VoiceDevtools }))
 const modes = ['Dictation', 'Voice form', 'Commands'] as const
 const names = new Intl.DisplayNames(['en'], { type: 'language', fallback: 'none' })
 function label(code: Language) {
@@ -136,7 +138,7 @@ function Playground() {
   const [language, setLanguage] = useState<Language>('en')
   const { client, activity } = useMemo(() => createCapture(language), [language])
   return <main>
-    <header><div><b>◖ıı◗</b> voxkit <small>v0.5</small></div><span>On-device recognition</span></header>
+    <header><div><b>◖ıı◗</b> voxkit <small>v1.0</small></div><span>On-device recognition</span></header>
     <h1>Speech playground</h1>
     <p>Try TinyASR in your browser. Audio stays on this device.</p>
     <VoiceProvider client={client}><Workspace activity={activity} language={language} change={setLanguage} /></VoiceProvider>

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 const target = 'apps/docs/content/docs/reference.mdx'
 const blocks = [
   '---\ntitle: Public API reference\ndescription: Signatures generated from the published TypeScript declarations.\n---',
-  'Use the package names below for direct imports. The umbrella entry also re-exports the framework-independent features. Relative imports inside declarations refer to files within that package.',
+  'Use the package names below for direct imports. Relative imports inside declarations refer to files within that package.',
 ]
 for (const dir of readdirSync('packages').sort()) {
   const pkg = JSON.parse(readFileSync('packages/' + dir + '/package.json', 'utf8'))

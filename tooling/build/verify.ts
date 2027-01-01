@@ -17,17 +17,16 @@ writeFileSync('artifacts/local-dependencies.json', JSON.stringify(entries, null,
 writeFileSync(resolve(cwd, 'package.json'), JSON.stringify(manifest))
 writeFileSync(resolve(cwd, 'check.mjs'), `
 import assert from 'node:assert/strict'
-import { createVoice, createVoiceForm } from 'voxkit'
-import { createVoiceForm as subpath } from 'voxkit/forms'
-import { createVoiceForm as scoped } from '@voxkit/forms'
-import { createVoiceMock } from 'voxkit/testing'
-import { createVoiceInspector } from 'voxkit/devtools'
+import { createVoice } from '@voxkit/core'
+import { createVoiceForm } from '@voxkit/forms'
+import { createVoiceMock } from '@voxkit/testing'
+import { createVoiceInspector } from '@voxkit/devtools'
 import { createActivityMock } from '@voxkit/testing'
 import { mountDevtools } from '@voxkit/devtools'
-import { tinyasr } from 'voxkit/tinyasr'
-import { reactHookForm } from 'voxkit/react-hook-form'
-assert.equal(createVoiceForm, subpath)
-assert.equal(subpath, scoped)
+import { tinyasr } from '@voxkit/tinyasr'
+import { reactHookForm } from '@voxkit/react-hook-form'
+assert.equal(typeof createVoiceForm, 'function')
+assert.throws(() => import.meta.resolve('voxkit'), { code: 'ERR_MODULE_NOT_FOUND' })
 assert.equal(typeof reactHookForm, 'function')
 const mock = createVoiceMock()
 const inspector = createVoiceInspector(mock.client, { now: mock.now, activity: createActivityMock().activity })

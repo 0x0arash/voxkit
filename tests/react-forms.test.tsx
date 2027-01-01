@@ -3,8 +3,8 @@ import { Window } from 'happy-dom'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { UseFormReturn } from 'react-hook-form'
-import { VoiceProvider, useVoiceForm } from 'voxkit/react'
-import { reactHookForm } from 'voxkit/react-hook-form'
+import { VoiceProvider, useVoiceForm } from '@voxkit/react'
+import { reactHookForm } from '@voxkit/react-hook-form'
 import { session } from './session.js'
 
 type Profile = { person: { name: string, age: number } }

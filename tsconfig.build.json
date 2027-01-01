@@ -2,7 +2,43 @@
   "files": [],
   "references": [
     {
-      "path": "packages/voxkit"
+      "path": "packages/activity"
+    },
+    {
+      "path": "packages/captions"
+    },
+    {
+      "path": "packages/commands"
+    },
+    {
+      "path": "packages/core"
+    },
+    {
+      "path": "packages/devtools"
+    },
+    {
+      "path": "packages/forms"
+    },
+    {
+      "path": "packages/input"
+    },
+    {
+      "path": "packages/react"
+    },
+    {
+      "path": "packages/react-hook-form"
+    },
+    {
+      "path": "packages/search"
+    },
+    {
+      "path": "packages/testing"
+    },
+    {
+      "path": "packages/tinyasr"
+    },
+    {
+      "path": "packages/webrtc"
     }
   ]
 }

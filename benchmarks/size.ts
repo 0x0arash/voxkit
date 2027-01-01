@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib'
 
 const budgets = {
-  testing: 2700, devtools: 3500, voxkit: 5120, core: 1400, react: 3900, forms: 1550, 'react-hook-form': 500, tinyasr: 1100, input: 1000,
+  testing: 2700, devtools: 3500, core: 1400, react: 3900, forms: 1550, 'react-hook-form': 500, tinyasr: 1100, input: 1000,
   commands: 1200, search: 850, captions: 1400, activity: 1050, webrtc: 1500,
 }
 for (const [name, budget] of Object.entries(budgets)) {

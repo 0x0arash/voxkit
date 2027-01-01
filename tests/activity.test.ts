@@ -1,5 +1,5 @@
 import { test, expect } from 'bun:test'
-import { createVoiceActivity, type ActivityAdapter } from 'voxkit/activity'
+import { createVoiceActivity, type ActivityAdapter } from '@voxkit/activity'
 
 test('reject short noise, bridge pauses, flush once and ignore stale frames', async () => {
   let events!: Parameters<ActivityAdapter['open']>[0]

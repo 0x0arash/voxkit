@@ -2,8 +2,9 @@ import { expect, test } from 'bun:test'
 import { Window } from 'happy-dom'
 import { act, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { useLiveCaptions, useVoiceActivity, VoiceProvider, useVoiceCommands, useVoiceInput, useVoiceSearch } from 'voxkit/react'
-import { createVoiceActivity, textField } from 'voxkit'
+import { useLiveCaptions, useVoiceActivity, VoiceProvider, useVoiceCommands, useVoiceInput, useVoiceSearch } from '@voxkit/react'
+import { createVoiceActivity } from '@voxkit/activity'
+import { textField } from '@voxkit/input'
 import { session } from './session.js'
 
 test('React modes share one client, retain fresh handlers and release on unmount', async () => {

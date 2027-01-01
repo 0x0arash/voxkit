@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { createCommandMatcher, createVoiceCommands } from 'voxkit/commands'
+import { createCommandMatcher, createVoiceCommands } from '@voxkit/commands'
 import { session } from './session.js'
 
 test('typed named captures, rest, punctuation and literal priority', () => {

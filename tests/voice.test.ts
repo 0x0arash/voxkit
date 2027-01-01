@@ -1,6 +1,6 @@
 import { test, expect } from 'bun:test'
-import { createVoice, type VoiceAdapter } from 'voxkit'
-import { languages, tinyasr } from 'voxkit/tinyasr'
+import { createVoice, type VoiceAdapter } from '@voxkit/core'
+import { languages, tinyasr } from '@voxkit/tinyasr'
 import { languages as supported } from 'tinyasr-web'
 
 function fixture() {

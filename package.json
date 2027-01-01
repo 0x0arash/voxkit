@@ -20,9 +20,21 @@
     "tinyasr-web": "0.5.2",
     "typescript": "7.1.2",
     "vite": "8.4.6",
-    "voxkit": "workspace:*",
     "@changesets/cli": "3.2.0",
-    "react-hook-form": "7.95.0"
+    "react-hook-form": "7.95.0",
+    "@voxkit/activity": "workspace:*",
+    "@voxkit/captions": "workspace:*",
+    "@voxkit/commands": "workspace:*",
+    "@voxkit/core": "workspace:*",
+    "@voxkit/devtools": "workspace:*",
+    "@voxkit/forms": "workspace:*",
+    "@voxkit/input": "workspace:*",
+    "@voxkit/react": "workspace:*",
+    "@voxkit/react-hook-form": "workspace:*",
+    "@voxkit/search": "workspace:*",
+    "@voxkit/testing": "workspace:*",
+    "@voxkit/tinyasr": "workspace:*",
+    "@voxkit/webrtc": "workspace:*"
   },
   "scripts": {
     "build": "tsc -b tsconfig.build.json",

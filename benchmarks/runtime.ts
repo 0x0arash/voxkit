@@ -1,8 +1,10 @@
 import { cpus, arch, platform } from 'node:os'
 import { mkdirSync } from 'node:fs'
-import { captionAt, createCommandMatcher, insertSpeech, segmentCaptions } from 'voxkit'
-import { createVoiceMock } from 'voxkit/testing'
-import { createWebRTCDetector } from 'voxkit/webrtc'
+import { captionAt, segmentCaptions } from '@voxkit/captions'
+import { createCommandMatcher } from '@voxkit/commands'
+import { insertSpeech } from '@voxkit/input'
+import { createVoiceMock } from '@voxkit/testing'
+import { createWebRTCDetector } from '@voxkit/webrtc'
 
 const results: { operation: string; iterations: number; medianUs: number; p95Us: number }[] = []
 let checksum = 0

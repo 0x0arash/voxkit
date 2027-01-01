@@ -1,1 +1,1 @@
-export { insertSpeech } from 'voxkit'
+export { insertSpeech } from '@voxkit/input'

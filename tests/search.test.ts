@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { createVoiceSearch } from 'voxkit/search'
+import { createVoiceSearch } from '@voxkit/search'
 import { session } from './session.js'
 
 test('preview is debounced and stale signals are aborted', async () => {

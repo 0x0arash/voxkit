@@ -1,7 +1,7 @@
 import { test, expect } from 'bun:test'
-import { createVoiceMock, createActivityMock } from 'voxkit/testing'
-import { createVoiceInspector } from 'voxkit/devtools'
-import { createVoiceCommands } from 'voxkit/commands'
+import { createVoiceMock, createActivityMock } from '@voxkit/testing'
+import { createVoiceInspector } from '@voxkit/devtools'
+import { createVoiceCommands } from '@voxkit/commands'
 
 test('bounded diagnostics redact speech, track commands and never own capture', async () => {
   const mock = createVoiceMock()

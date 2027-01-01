@@ -10,6 +10,19 @@
         "@types/bun": "1.5.0",
         "@types/react": "19.3.4",
         "@types/react-dom": "19.3.0",
+        "@voxkit/activity": "workspace:*",
+        "@voxkit/captions": "workspace:*",
+        "@voxkit/commands": "workspace:*",
+        "@voxkit/core": "workspace:*",
+        "@voxkit/devtools": "workspace:*",
+        "@voxkit/forms": "workspace:*",
+        "@voxkit/input": "workspace:*",
+        "@voxkit/react": "workspace:*",
+        "@voxkit/react-hook-form": "workspace:*",
+        "@voxkit/search": "workspace:*",
+        "@voxkit/testing": "workspace:*",
+        "@voxkit/tinyasr": "workspace:*",
+        "@voxkit/webrtc": "workspace:*",
         "happy-dom": "21.0.4",
         "playwright-core": "^1.66.1",
         "react": "19.3.1",
@@ -18,7 +31,6 @@
         "tinyasr-web": "0.5.2",
         "typescript": "7.1.2",
         "vite": "8.4.6",
-        "voxkit": "workspace:*",
       },
     },
     "apps/docs": {
@@ -47,10 +59,18 @@
       "dependencies": {
         "@example/profile": "workspace:*",
         "@ozymandiasthegreat/vad": "2.0.7",
+        "@voxkit/activity": "workspace:*",
+        "@voxkit/captions": "workspace:*",
+        "@voxkit/commands": "workspace:*",
+        "@voxkit/core": "workspace:*",
+        "@voxkit/devtools": "workspace:*",
+        "@voxkit/input": "workspace:*",
+        "@voxkit/react": "workspace:*",
+        "@voxkit/tinyasr": "workspace:*",
+        "@voxkit/webrtc": "workspace:*",
         "react": "19.3.1",
         "react-dom": "19.3.1",
         "tinyasr-web": "0.5.2",
-        "voxkit": "workspace:*",
       },
       "devDependencies": {
         "vite": "8.4.6",
@@ -59,9 +79,10 @@
     "examples/react-vite": {
       "name": "@example/profile",
       "dependencies": {
+        "@voxkit/react": "workspace:*",
+        "@voxkit/react-hook-form": "workspace:*",
         "react": "19.3.1",
         "react-hook-form": "7.95.0",
-        "voxkit": "workspace:*",
       },
     },
     "packages/activity": {
@@ -176,25 +197,6 @@
       "optionalPeers": [
         "tinyasr-web",
       ],
-    },
-    "packages/voxkit": {
-      "name": "voxkit",
-      "version": "1.0.0",
-      "dependencies": {
-        "@voxkit/activity": "workspace:*",
-        "@voxkit/captions": "workspace:*",
-        "@voxkit/commands": "workspace:*",
-        "@voxkit/core": "workspace:*",
-        "@voxkit/devtools": "workspace:*",
-        "@voxkit/forms": "workspace:*",
-        "@voxkit/input": "workspace:*",
-        "@voxkit/react": "workspace:*",
-        "@voxkit/react-hook-form": "workspace:*",
-        "@voxkit/search": "workspace:*",
-        "@voxkit/testing": "workspace:*",
-        "@voxkit/tinyasr": "workspace:*",
-        "@voxkit/webrtc": "workspace:*",
-      },
     },
     "packages/webrtc": {
       "name": "@voxkit/webrtc",
@@ -985,8 +987,6 @@
     "vfile-message": ["vfile-message@4.0.4", "", { "dependencies": { "@types/unist": "^3.0.0", "unist-util-stringify-position": "^4.0.0" } }, "sha512-66ycRswIkNmHH9PHku7ADtv5RVwgIrOcuv3J8Svz6h4qgGRrKVa+9/neuKyJZUXyOpYwLTvS+whZ4R2urHHgQg=="],
 
     "vite": ["vite@8.4.6", "", { "dependencies": { "lightningcss": "^1.33.0", "picomatch": "^4.0.7", "postcss": "^8.5.35", "rolldown": "~1.6.0", "tinyglobby": "^0.2.17" }, "optionalDependencies": { "fsevents": "~2.3.3", "napi-windows-process-start-time": "^0.1.0" }, "peerDependencies": { "@types/node": "^20.19.0 || >=22.12.0", "@vitejs/devtools": "^0.7.1 || ^0.8.0 || ^0.9.0", "esbuild": "^0.27.0 || ^0.28.0", "jiti": ">=1.21.0", "less": "^4.0.0", "sass": "^1.70.0", "sass-embedded": "^1.70.0", "stylus": ">=0.54.8", "sugarss": "^5.0.0", "terser": "^5.16.0", "tsx": "^4.8.1", "yaml": "^2.4.2" }, "optionalPeers": ["@types/node", "@vitejs/devtools", "esbuild", "jiti", "less", "sass", "sass-embedded", "stylus", "sugarss", "terser", "tsx", "yaml"], "bin": { "vite": "bin/vite.js" } }, "sha512-b1z0zEJbkB03Zew5iB1JBhEDjfukt/W8pSMyfe+nkXt6H5Etws8QMNrupnu2+sbvy8zwHmW7He47DrYXSgpdAw=="],
-
-    "voxkit": ["voxkit@workspace:packages/voxkit"],
 
     "web-namespaces": ["web-namespaces@2.0.1", "", {}, "sha512-bKr1DkiNa2krS7qxNtdrtHAmzuYGFQLiQ13TsorsdT6ULTkPLKuu5+GsFpDlg6JFjUTwX2DyhMPG2be8uPrqsQ=="],
 

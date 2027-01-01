@@ -1,4 +1,4 @@
-import { createVoice, type VoiceAdapter } from 'voxkit'
+import { createVoice, type VoiceAdapter } from '@voxkit/core'
 
 export function session(flush = '') {
   let events!: Parameters<VoiceAdapter['open']>[0]

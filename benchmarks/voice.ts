@@ -1,1 +1,1 @@
-export { useVoice } from 'voxkit/react'
+export { useVoice } from '@voxkit/react'

@@ -12,8 +12,8 @@ try {
   await page.route('**/*', route => route.request().url().startsWith(url) ? route.continue() : route.abort())
   await page.goto(url + 'scripts/smoke.html')
   const result = await page.evaluate(async () => {
-    const { webRTCActivity } = await import('/packages/voxkit/dist/webrtc.js')
-    const { createVoiceActivity } = await import('/packages/voxkit/dist/activity.js')
+    const { webRTCActivity } = await import('/packages/webrtc/dist/index.js')
+    const { createVoiceActivity } = await import('/packages/activity/dist/index.js')
     const context = new AudioContext()
     const output = context.createMediaStreamDestination()
     const tone = context.createOscillator()
@@ -25,7 +25,10 @@ try {
     await activity.start()
     tone.start()
     tone.stop(context.currentTime + 0.4)
-    await new Promise(resolve => setTimeout(resolve, 1100))
+    // On a cold browser start the audio worklet can attach late.
+    const deadline = performance.now() + 5000
+    while (!activity.getSnapshot().segment && performance.now() < deadline)
+      await new Promise(resolve => setTimeout(resolve, 50))
     const segment = activity.getSnapshot().segment
     await activity.stop()
     const track = output.stream.getAudioTracks()[0]
