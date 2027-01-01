@@ -28,6 +28,9 @@
     },
     {
       "path": "../captions"
+    },
+    {
+      "path": "../forms"
     }
   ]
 }

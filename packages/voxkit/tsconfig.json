@@ -37,6 +37,12 @@
     },
     {
       "path": "../react"
+    },
+    {
+      "path": "../forms"
+    },
+    {
+      "path": "../react-hook-form"
     }
   ]
 }
