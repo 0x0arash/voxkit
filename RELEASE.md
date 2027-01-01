@@ -79,3 +79,13 @@ After interruption rerun from the same checkout. Matching candidates and publish
 4. The publish job rechecks main and all approved hashes before using npm OIDC and --provenance in dependency order. A missing package, conflicting version or invalid attestation blocks publication. npm updates are not atomic. If a later upload fails, resolve the issue and retry the same commit with the same CI archives. Already published identical versions are skipped. Verify the latest tags and provenance badges on npm.
 
 [Trusted publishing](https://docs.npmjs.com/trusted-publishers/) · [npm trust prerequisites](https://docs.npmjs.com/cli/v11/commands/npm-trust/) · [Staged publishing](https://docs.npmjs.com/staged-publishing/)
+
+## Changelogs and GitHub Releases
+
+For future bumps, add a changeset with `bun run changeset`. Run `bun run changeset version` during version preparation to generate the affected package changelogs. Review and commit those files with the version changes.
+
+Run `bun run changelog` from a full checkout to preview the GitHub Release. Check and publish runs generate the same Markdown from non-merge commits since the previous reachable release tag. Use conventional subjects and mark breaking changes with ! or a BREAKING CHANGE footer. The first release includes the complete history.
+
+After the protected npm job succeeds, a separate job verifies all 13 signed archives and registry integrities again, checks the reviewed notes digest and creates a GitHub Release at the approved SHA. The release body is the combined changelog. Shared versions use tags like v1.0.0. Mixed versions use packages- followed by a digest of the version list. No commits are pushed by the workflow.
+
+If the final step fails, retry the original run after resolving the problem. The npm loop skips matching versions, including when every upload already succeeded. Existing matching releases are left alone. Investigate conflicting tags or drafts manually.

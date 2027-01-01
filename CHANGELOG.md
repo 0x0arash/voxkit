@@ -1,5 +1,7 @@
 # Changelog
 
+[Automatic release history and package versions](https://github.com/0x0arash/voxkit/releases)
+
 ## 1.0.0 — release candidate
 
 - Stabilized the framework-independent client, model, snapshot and session contracts. Breaking change: use @voxkit/core and individual @voxkit feature packages. The unscoped preview entry has been removed.

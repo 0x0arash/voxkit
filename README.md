@@ -44,7 +44,7 @@ All 13 packages use the @voxkit scope. Install each package that you import. Sta
 - apps/docs/ contains the [form guide](apps/docs/content/docs/forms.mdx). apps/playground/ runs the [React example](examples/react-vite/Profile.tsx).
 - tooling/typescript/ holds strict shared settings. tooling/build/ packs and tests the artifacts. benchmarks/ checks package and consumer bundles.
 - Run `bun run test:packages` to create all tarballs under artifacts/ and verify them in a temporary consumer. Before public release, merge the map in artifacts/local-dependencies.json into both dependencies and overrides in a separate local Bun app, then run bun install there. The generated paths refer to this checkout.
-- Run `bun run changeset` to describe a future release. Nothing is published automatically.
+- Run `bun run changeset` to describe a future release. Preview combined notes with `bun run changelog`. See the [release guide](RELEASE.md) and [published changelogs](https://github.com/0x0arash/voxkit/releases).
 
 ## Voice forms in v0.4
 
