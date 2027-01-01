@@ -1,6 +1,6 @@
 # Voxkit
 
-Framework-independent speech recognition sessions with optional React and TinyASR adapters. Local development preview of v0.3.0.
+Framework-independent speech recognition sessions with optional React and TinyASR adapters. Local development preview of v0.4.0.
 
 | Entry | Purpose | Peer dependencies |
 | --- | --- | --- |
@@ -10,10 +10,26 @@ Framework-independent speech recognition sessions with optional React and TinyAS
 | `voxkit/activity` | Speech boundaries and level subscriptions | None |
 | `voxkit/captions` | Timed cues, seeking and subtitle export | None |
 | `voxkit/webrtc` | WebRTC VAD for PCM or browser capture | @ozymandiasthegreat/vad ^2.0.7 |
+| `voxkit/forms` | Typed field navigation, parsing and validation | None |
+| `voxkit/react-hook-form` | Nested paths and host validation | react-hook-form ^7.55.0 |
 
 ## Try the local package
 
-Run `bun install`, then `bun pm pack`. In a React app, run `bun add /path/to/voxkit-0.3.0.tgz tinyasr-web@0.5.2`. For Vite development add `optimizeDeps: { exclude: ['tinyasr-web'] }` to preserve worker and WASM asset URLs. Use localhost or HTTPS.
+Run `bun install --frozen-lockfile` and `bun run playground` for a local simulated voice form. For Vite development add `optimizeDeps: { exclude: ['tinyasr-web'] }` to preserve worker and WASM asset URLs. Use localhost or HTTPS.
+
+## Bun workspaces
+
+The private root orchestrates builds. The public umbrella package lives in packages/voxkit. Each feature also has a direct scoped entry, for example @voxkit/commands, @voxkit/react and @voxkit/forms. The session engine lives in @voxkit/core. Framework and browser adapters depend on their host libraries through optional peers. The umbrella preserves all v0.3 import paths.
+
+- packages/ contains 12 independently buildable ESM workspaces with declarations and explicit dependency references.
+- apps/docs/ contains the [form guide](apps/docs/forms.md). apps/playground/ runs the [React example](examples/react-vite/Profile.tsx).
+- tooling/typescript/ holds strict shared settings. tooling/build/ packs and tests the artifacts. benchmarks/ checks package and consumer bundles.
+- Run `bun run test:packages` to create all tarballs under artifacts/ and verify them in a temporary consumer. Before public release, merge the map in artifacts/local-dependencies.json into both dependencies and overrides in a separate local Bun app, then run bun install there. The generated paths refer to this checkout. The umbrella tarball alone requires the other packages.
+- Run `bun run changeset` to describe a future release. Nothing is published automatically.
+
+## Voice forms in v0.4
+
+Use createVoiceForm from voxkit/forms for any form store. React applications can combine useVoiceForm from voxkit/react and reactHookForm from voxkit/react-hook-form. Field paths and parser outputs are checked against the host types. Validation runs before auto-advance and submission requires explicit confirmation. [Read the API guide](apps/docs/forms.md).
 
 ## Framework-independent usage
 
@@ -243,9 +259,10 @@ Implement `VoiceAdapter` for another engine. Its `open` receives an abort signal
 
 - `bun run check` checks strict types including tests.
 - `bun run test:activity` checks Chrome with a local oscillator and a caller-owned stream.
-- `bun test` runs lifecycle, language parity and React tests.
+- `bun run test` builds all workspace references and runs the suite against public imports.
+- `bun run test:forms` checks the simulated form in Chrome.
 - `bun run test:browser` uses Node, Chrome and a simulated microphone. It downloads the English model and checks lazy loading and session lifecycle. It does not measure accuracy.
-- `bun run size` builds ESM and declarations, measures minified gzip entry sizes excluding peers and enforces a 5 KiB core budget.
+- `bun run size` builds ESM and declarations, measures minified gzip entry sizes excluding peers and enforces per-package budgets including 5 KiB for the umbrella entry.
 
 Rendering and styling are up to the application.
 
