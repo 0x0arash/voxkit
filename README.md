@@ -1,6 +1,6 @@
 # Voxkit
 
-Framework-independent speech recognition sessions with optional React and TinyASR adapters. Local development preview of v0.1.0.
+Framework-independent speech recognition sessions with optional React and TinyASR adapters. Local development preview of v0.2.0.
 
 | Entry | Purpose | Peer dependencies |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ Framework-independent speech recognition sessions with optional React and TinyAS
 
 ## Try the local package
 
-Run `bun install`, then `bun pm pack`. In a React app, run `bun add /path/to/voxkit-0.1.0.tgz tinyasr-web@0.5.2`. For Vite development add `optimizeDeps: { exclude: ['tinyasr-web'] }` to preserve worker and WASM asset URLs. Use localhost or HTTPS.
+Run `bun install`, then `bun pm pack`. In a React app, run `bun add /path/to/voxkit-0.2.0.tgz tinyasr-web@0.5.2`. For Vite development add `optimizeDeps: { exclude: ['tinyasr-web'] }` to preserve worker and WASM asset URLs. Use localhost or HTTPS.
 
 ## Framework-independent usage
 
@@ -66,6 +66,75 @@ function Dictate() {
 
 For narrow subscriptions use `useVoice(s => s.status)` or `useVoiceModel(s => s.progress)`. Return primitives or stable references. The provider disposes its client on unmount. Set `disposeOnUnmount={false}` when managing lifetime externally.
 
+## Voice interactions in v0.2
+
+Start a mode from a user gesture. One client accepts one active mode so dictation cannot accidentally trigger a command. Await the current mode's stop before switching. Stop keeps the final flush. Dispose ignores late results and cancels pending work. Call dispose on teardown for each framework-independent controller. React hooks handle disposal automatically.
+
+### Framework-independent controllers
+
+```ts
+import { createVoiceCommands, createVoiceInput, createVoiceSearch, textField } from 'voxkit'
+
+// Use the voice client above.
+const field = document.querySelector('textarea')!
+const dictation = createVoiceInput(voice, textField(() => field))
+const commands = createVoiceCommands(voice, {
+  'open settings': () => console.log('settings'),
+  'open :page': ({ page }) => console.log(page),
+  'search for :query*': ({ query }) => console.log(query),
+})
+const search = createVoiceSearch(voice, {
+  debounce: 150,
+  onPreview: (query, signal) => console.log('preview', query, signal.aborted),
+  onSearch: (query, signal) => console.log('committed', query, signal.aborted),
+})
+
+async function switchToSearch() {
+  await dictation.stop()
+  await commands.stop()
+  await search.start()
+}
+```
+
+The same factories are available through `voxkit/input`, `voxkit/commands` and `voxkit/search`.
+
+### React controls
+
+Render inside the provider from the example above.
+
+```tsx
+import { useRef, useState } from 'react'
+import { textField } from 'voxkit'
+import { useVoiceInput, useVoiceCommands, useVoiceSearch, useVoice } from 'voxkit/react'
+
+function Tools() {
+  const ref = useRef<HTMLTextAreaElement>(null)
+  const [note, setNote] = useState('')
+  const [query, setQuery] = useState('')
+  const input = useVoiceInput(textField(() => ref.current, setNote))
+  const commands = useVoiceCommands({
+    'find :term*': ({ term }) => setQuery(term),
+  })
+  const search = useVoiceSearch({ onPreview: setQuery, onSearch: setQuery })
+  const status = useVoice(s => s.status)
+  return <>
+    <textarea ref={ref} value={note} onChange={e => setNote(e.target.value)} />
+    <output>{query}</output>
+    {Object.entries({ input, commands, search }).map(([name, mode]) =>
+      <button key={name}
+        disabled={mode.active ? status === 'stopping' : !['idle', 'error'].includes(status)}
+        onClick={() => void (mode.active ? mode.stop() : mode.start()).catch(console.error)}>
+        {mode.active ? 'Stop' : name}
+      </button>
+    )}
+  </>
+}
+```
+
+- **Input** reads the current selection on each commit. Use a stable field reference. For custom editors supply read and write functions using UTF-16 offsets in { value, start, end }. Choose insert (default), append or replace. Replace overwrites the field once per session. Render interim speech separately with `useVoice(s => s.partial)`.
+- **Commands** match each new finalized segment once. Adapters should emit append-only cumulative finals with one command per segment. Literals ignore case and trailing sentence punctuation. Use :page for one word and :query* for one or more words at the end. Captures preserve case and are strings. A literal scores two, a single capture one, and a rest capture zero. Highest score wins, then declaration order. Use createCommandMatcher to test phrases without a microphone. Changing the React command keys replaces the controller.
+- **Search** previews the full draft after 200 ms by default. Each distinct cumulative final submits immediately. Pass the supplied signal to fetch, handle cancellation and check signal.aborted before applying asynchronous results. Stop cancels previews and lets a final request finish. Dispose cancels both.
+
 ## Model lifecycle
 
 - `await voice.model.check()` checks whether the engine can reuse a loaded or cached pack. This does not guarantee offline access to worker assets.
@@ -87,7 +156,7 @@ Implement `VoiceAdapter` for another engine. Its `open` receives an abort signal
 - `bun run test:browser` uses Node, Chrome and a simulated microphone. It downloads the English model and checks lazy loading and session lifecycle. It does not measure accuracy.
 - `bun run size` builds ESM and declarations, measures minified gzip entry sizes excluding peers and enforces a 5 KiB core budget.
 
-This release covers the speech engine and adapters. Voice input editing, commands, search, captions UI and form integration are future work.
+Captions UI and form integration are future work.
 
 ## Experimental English fast start
 
