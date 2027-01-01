@@ -14,6 +14,7 @@
         "playwright-core": "^1.66.1",
         "react": "19.3.1",
         "react-dom": "19.3.1",
+        "react-hook-form": "7.95.0",
         "tinyasr-web": "0.5.2",
         "typescript": "7.1.2",
         "vite": "8.4.6",
@@ -22,44 +23,52 @@
     },
     "packages/activity": {
       "name": "@voxkit/activity",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "dependencies": {
         "@voxkit/core": "workspace:*",
       },
     },
     "packages/captions": {
       "name": "@voxkit/captions",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "dependencies": {
         "@voxkit/core": "workspace:*",
       },
     },
     "packages/commands": {
       "name": "@voxkit/commands",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "dependencies": {
         "@voxkit/core": "workspace:*",
       },
     },
     "packages/core": {
       "name": "@voxkit/core",
-      "version": "0.3.0",
+      "version": "0.4.0",
+    },
+    "packages/forms": {
+      "name": "@voxkit/forms",
+      "version": "0.4.0",
+      "dependencies": {
+        "@voxkit/core": "workspace:*",
+      },
     },
     "packages/input": {
       "name": "@voxkit/input",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "dependencies": {
         "@voxkit/core": "workspace:*",
       },
     },
     "packages/react": {
       "name": "@voxkit/react",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "dependencies": {
         "@voxkit/activity": "workspace:*",
         "@voxkit/captions": "workspace:*",
         "@voxkit/commands": "workspace:*",
         "@voxkit/core": "workspace:*",
+        "@voxkit/forms": "workspace:*",
         "@voxkit/input": "workspace:*",
         "@voxkit/search": "workspace:*",
       },
@@ -70,16 +79,29 @@
         "react",
       ],
     },
+    "packages/react-hook-form": {
+      "name": "@voxkit/react-hook-form",
+      "version": "0.4.0",
+      "dependencies": {
+        "@voxkit/forms": "workspace:*",
+      },
+      "peerDependencies": {
+        "react-hook-form": "^7.55.0",
+      },
+      "optionalPeers": [
+        "react-hook-form",
+      ],
+    },
     "packages/search": {
       "name": "@voxkit/search",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "dependencies": {
         "@voxkit/core": "workspace:*",
       },
     },
     "packages/tinyasr": {
       "name": "@voxkit/tinyasr",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "dependencies": {
         "@voxkit/core": "workspace:*",
       },
@@ -92,14 +114,16 @@
     },
     "packages/voxkit": {
       "name": "voxkit",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "dependencies": {
         "@voxkit/activity": "workspace:*",
         "@voxkit/captions": "workspace:*",
         "@voxkit/commands": "workspace:*",
         "@voxkit/core": "workspace:*",
+        "@voxkit/forms": "workspace:*",
         "@voxkit/input": "workspace:*",
         "@voxkit/react": "workspace:*",
+        "@voxkit/react-hook-form": "workspace:*",
         "@voxkit/search": "workspace:*",
         "@voxkit/tinyasr": "workspace:*",
         "@voxkit/webrtc": "workspace:*",
@@ -107,7 +131,7 @@
     },
     "packages/webrtc": {
       "name": "@voxkit/webrtc",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "dependencies": {
         "@voxkit/activity": "workspace:*",
         "@voxkit/core": "workspace:*",
@@ -263,9 +287,13 @@
 
     "@voxkit/core": ["@voxkit/core@workspace:packages/core"],
 
+    "@voxkit/forms": ["@voxkit/forms@workspace:packages/forms"],
+
     "@voxkit/input": ["@voxkit/input@workspace:packages/input"],
 
     "@voxkit/react": ["@voxkit/react@workspace:packages/react"],
+
+    "@voxkit/react-hook-form": ["@voxkit/react-hook-form@workspace:packages/react-hook-form"],
 
     "@voxkit/search": ["@voxkit/search@workspace:packages/search"],
 
@@ -348,6 +376,8 @@
     "react": ["react@19.3.1", "", {}, "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw=="],
 
     "react-dom": ["react-dom@19.3.1", "", { "dependencies": { "scheduler": "^0.28.0" }, "peerDependencies": { "react": "^19.3.1" } }, "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ=="],
+
+    "react-hook-form": ["react-hook-form@7.95.0", "", { "peerDependencies": { "@types/react": "*", "react": "^16.8.0 || ^17 || ^18 || ^19" }, "optionalPeers": ["@types/react"] }, "sha512-IAEz5JKqMNIyQqKdfLA2JyFaexohidRfV20u2V0alO8UJ54j1KecIoe6BhAeyoVcbk2aWW9E65gktkerRmDeXg=="],
 
     "rolldown": ["rolldown@1.6.0", "", { "dependencies": { "@oxc-project/types": "=0.164.0", "@rolldown/pluginutils": "^1.0.0" }, "optionalDependencies": { "@rolldown/binding-android-arm-eabi": "1.6.0", "@rolldown/binding-android-arm64": "1.6.0", "@rolldown/binding-darwin-arm64": "1.6.0", "@rolldown/binding-darwin-x64": "1.6.0", "@rolldown/binding-freebsd-x64": "1.6.0", "@rolldown/binding-linux-arm-gnueabihf": "1.6.0", "@rolldown/binding-linux-arm64-gnu": "1.6.0", "@rolldown/binding-linux-arm64-musl": "1.6.0", "@rolldown/binding-linux-ppc64-gnu": "1.6.0", "@rolldown/binding-linux-s390x-gnu": "1.6.0", "@rolldown/binding-linux-x64-gnu": "1.6.0", "@rolldown/binding-linux-x64-musl": "1.6.0", "@rolldown/binding-openharmony-arm64": "1.6.0", "@rolldown/binding-wasm32-wasi": "1.6.0", "@rolldown/binding-win32-arm64-msvc": "1.6.0", "@rolldown/binding-win32-x64-msvc": "1.6.0" }, "bin": { "rolldown": "./bin/cli.mjs" } }, "sha512-H0C5vEUKNnSf+RE2ZAx4VHMOX8taWVXwTaQTXVvluKxJyew/IBeyK+WzAIobk4CkV7RGkxb43SVnggpsk4O3MQ=="],
 
