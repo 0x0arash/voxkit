@@ -58,6 +58,8 @@ for (const [name, spec] of Object.entries(entries)) {
   const pkg = JSON.parse(readFileSync(resolve(dir, 'package.json'), 'utf8'))
   assert.equal(pkg.license, 'MIT')
   assert.equal(pkg.publishConfig.access, 'public')
+  assert.equal(pkg.publishConfig.provenance, true)
+  assert.equal(pkg.repository.url, 'git+https://github.com/0x0arash/voxkit.git')
   assert(!pkg.private && pkg.repository.directory && pkg.sideEffects === false)
   for (const [dependency, version] of Object.entries(pkg.dependencies)) {
     const target = JSON.parse(readFileSync(resolve(cwd, 'node_modules', dependency, 'package.json'), 'utf8'))

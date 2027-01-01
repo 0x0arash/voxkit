@@ -21,7 +21,8 @@
     "@voxkit/activity": "workspace:*"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   },
   "scripts": {
     "build": "tsc -b"
