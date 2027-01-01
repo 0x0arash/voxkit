@@ -1,4 +1,4 @@
-import type { VoiceAdapter } from '@voxkit/core'
+import { VoiceError, voiceError, type VoiceAdapter } from '@voxkit/core'
 import type { Language } from './languages.js'
 import type { StartOptions, AudioSource, TranscribeOptions, Config } from 'tinyasr-web'
 
@@ -24,6 +24,9 @@ export function tinyasr({ language, beam = 0, instant = false, ...capture }: Tin
       const runtime = await import('tinyasr-web')
       events.signal.throwIfAborted()
       const mic = await runtime.createRecognizer({ lang: language, signal: events.signal, beam, instant })
+        .catch(reason => { throw voiceError(reason, 'model-download-failed') })
+      let input: MediaStream | undefined
+      const ended = () => events.error(new VoiceError('device-disconnected', 'Microphone disconnected'))
       let text = ''
       const off = [
         mic.on('partial', words => events.partial(runtime.wordsToText(words), words)),
@@ -36,10 +39,28 @@ export function tinyasr({ language, beam = 0, instant = false, ...capture }: Tin
         mic.on('error', events.error),
       ]
       return {
-        start: () => mic.start(capture),
+        async start() {
+          if (!events.stream && !capture.stream && !globalThis.navigator?.mediaDevices?.getUserMedia)
+            throw new VoiceError('unsupported-browser', 'Microphone access requires HTTPS or localhost')
+          input = events.stream ?? capture.stream?.clone() ?? await navigator.mediaDevices.getUserMedia({
+            audio: events.microphone ?? capture.microphone ?? true,
+          }).catch(reason => { throw voiceError(reason, 'microphone-unavailable') })
+          events.signal.throwIfAborted()
+          for (const track of input.getAudioTracks()) track.addEventListener('ended', ended)
+          await mic.start({ ...capture, stream: input })
+        },
+        setPaused(paused) {
+          for (const track of input?.getAudioTracks() ?? []) track.enabled = !paused
+        },
         async stop() {
           try { await mic.stop() }
-          finally { for (const unsubscribe of off) unsubscribe() }
+          finally {
+            for (const unsubscribe of off) unsubscribe()
+            for (const track of input?.getTracks() ?? []) {
+              track.removeEventListener('ended', ended)
+              if (!events.stream) track.stop()
+            }
+          }
         },
       }
     },
