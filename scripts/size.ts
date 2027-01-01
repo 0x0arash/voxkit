@@ -1,9 +1,9 @@
 import { gzipSync } from 'node:zlib'
 
-for (const name of ['index', 'react', 'tinyasr', 'input', 'commands', 'search']) {
+for (const name of ['index', 'react', 'tinyasr', 'input', 'commands', 'search', 'captions', 'activity', 'webrtc']) {
   const result = await Bun.build({
     entrypoints: ['./dist/' + name + '.js'],
-    external: ['react', 'tinyasr-web'],
+    external: ['react', 'tinyasr-web', '@ozymandiasthegreat/vad'],
     target: 'browser', minify: true,
   })
   const output = result.outputs[0]
@@ -18,6 +18,6 @@ const consumer = await Bun.build({
   target: 'browser', minify: true,
 })
 const code = await consumer.outputs[0]?.text()
-if (!consumer.success || !code || /Invalid parameter|AbortController|tinyasr-web|createContext/.test(code))
+if (!consumer.success || !code || /Invalid parameter|AbortController|tinyasr-web|createContext|WEBVTT|voxkit-frames|minSpeechMs/.test(code))
   throw new Error('Pure input helper pulled in unrelated modules')
 console.log('insertSpeech alone', gzipSync(code).length, 'bytes gzip')

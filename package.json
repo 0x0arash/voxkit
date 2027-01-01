@@ -1,6 +1,6 @@
 {
   "name": "voxkit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "packageManager": "bun@1.5.0",
   "peerDependencies": {
@@ -21,7 +21,7 @@
     "typescript": "7.1.2",
     "vite": "8.4.6"
   },
-  "description": "Framework-independent voice input, typed commands and search with optional React and TinyASR adapters",
+  "description": "Headless voice input, typed commands, search, speech activity and live captions with optional React, WebRTC and TinyASR adapters",
   "sideEffects": false,
   "files": [
     "dist"
@@ -55,6 +55,14 @@
     "./webrtc": {
       "types": "./dist/webrtc.d.ts",
       "import": "./dist/webrtc.js"
+    },
+    "./activity": {
+      "types": "./dist/activity.d.ts",
+      "import": "./dist/activity.js"
+    },
+    "./captions": {
+      "types": "./dist/captions.d.ts",
+      "import": "./dist/captions.js"
     }
   },
   "peerDependenciesMeta": {
