@@ -1,8 +1,12 @@
 import { gzipSync } from 'node:zlib'
 
-for (const name of ['index', 'react', 'tinyasr', 'input', 'commands', 'search', 'captions', 'activity', 'webrtc']) {
+const budgets = {
+  voxkit: 5120, core: 1400, react: 3400, tinyasr: 1100, input: 1000,
+  commands: 1200, search: 850, captions: 1400, activity: 1050, webrtc: 1500,
+}
+for (const [name, budget] of Object.entries(budgets)) {
   const result = await Bun.build({
-    entrypoints: ['./dist/' + name + '.js'],
+    entrypoints: ['./packages/' + name + '/dist/index.js'],
     external: ['react', 'tinyasr-web', '@ozymandiasthegreat/vad'],
     target: 'browser', minify: true,
   })
@@ -10,11 +14,11 @@ for (const name of ['index', 'react', 'tinyasr', 'input', 'commands', 'search', 
   if (!output || !result.success) throw new AggregateError(result.logs)
   const bytes = gzipSync(await output.text()).length
   console.log(name, bytes, 'bytes gzip excluding peers')
-  if (name === 'index' && bytes > 5120) throw new Error('Core exceeds 5 KiB')
+  if (bytes > budget) throw new Error(name + ' exceeds gzip budget of ' + budget)
 }
 
 const consumer = await Bun.build({
-  entrypoints: ['./scripts/consumer.js'],
+  entrypoints: ['./benchmarks/consumer.js'],
   target: 'browser', minify: true,
 })
 const code = await consumer.outputs[0]?.text()
