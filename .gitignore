@@ -7,3 +7,4 @@ artifacts/
 .next/
 .source/
 next-env.d.ts
+/apps/docs/out/
