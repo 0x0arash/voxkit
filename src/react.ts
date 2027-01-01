@@ -2,7 +2,7 @@
 
 import { createContext, createElement, useContext, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import type { VoiceActivity, ActivityState } from './activity.js'
-import { createLiveCaptions, type CaptionOptions, type CaptionState } from './captions.js'
+import { createLiveCaptions, type LiveCaptionOptions, type CaptionState } from './captions.js'
 import { createVoiceInput, type VoiceInputOptions } from './input.js'
 import { createVoiceSearch, type VoiceSearchOptions } from './search.js'
 import { createVoiceCommands, type Commands, type CommandParams } from './commands.js'
@@ -113,11 +113,11 @@ export function useVoiceActivity(client: VoiceActivity, select: (state: Activity
 }
 
 /** Subscribe alongside any active voice interaction without owning capture. */
-export function useLiveCaptions(options?: CaptionOptions): CaptionState {
+export function useLiveCaptions(options?: LiveCaptionOptions): CaptionState {
   const client = useVoiceClient()
-  const { maxChars = 42, maxSeconds = 6, pauseSeconds = 0.8 } = options ?? {}
-  const captions = useMemo(() => createLiveCaptions(client, { maxChars, maxSeconds, pauseSeconds }),
-    [client, maxChars, maxSeconds, pauseSeconds])
+  const { maxCues = Infinity, maxChars = 42, maxSeconds = 6, pauseSeconds = 0.8 } = options ?? {}
+  const captions = useMemo(() => createLiveCaptions(client, { maxCues, maxChars, maxSeconds, pauseSeconds }),
+    [client, maxCues, maxChars, maxSeconds, pauseSeconds])
   useCommit(() => {
     captions.connect()
     return captions.dispose

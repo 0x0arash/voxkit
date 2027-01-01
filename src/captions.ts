@@ -66,6 +66,11 @@ export function exportCaptions(cues: readonly CaptionCue[], format: 'srt' | 'vtt
   }).join('\n')
 }
 
+export interface LiveCaptionOptions extends CaptionOptions {
+  /** Cap retained finalized cues for long-running live views. */
+  maxCues?: number
+}
+
 export interface CaptionState {
   readonly cues: readonly CaptionCue[]
   readonly draft: readonly CaptionCue[]
@@ -74,7 +79,10 @@ export interface CaptionState {
 }
 
 /** Passive observer. Connect before capture to retain all committed batches. */
-export function createLiveCaptions(client: Voice, options?: CaptionOptions) {
+export function createLiveCaptions(client: Voice, options?: LiveCaptionOptions) {
+  const limit = options?.maxCues ?? Infinity
+  if (limit !== Infinity && (!Number.isSafeInteger(limit) || limit < 1))
+    throw new RangeError('maxCues must be a positive integer')
   const empty: CaptionState = { cues: [], draft: [], partial: '', text: '' }
   const { update, ...state } = store(empty)
   let detach: (() => void) | undefined
@@ -85,7 +93,12 @@ export function createLiveCaptions(client: Voice, options?: CaptionOptions) {
     if (text === committed && partial === previous.partial && !draft.length && !previous.draft.length) return
     let cues = previous.cues
     if (text !== committed) {
-      cues = [...(text.startsWith(committed) ? cues : []), ...segmentCaptions(words, options)]
+      const batch = segmentCaptions(words, options)
+      if (!text.startsWith(committed) || batch.length >= limit) cues = batch.slice(-limit)
+      else {
+        const skip = cues.length + batch.length - limit
+        cues = [...(skip > 0 ? cues.slice(skip) : cues), ...batch]
+      }
       committed = text
     }
     update({ cues, draft: segmentCaptions(draft, options), text, partial })

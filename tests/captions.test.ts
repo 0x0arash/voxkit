@@ -36,3 +36,17 @@ test('replace drafts, preserve committed cues after stop, reset on restart', asy
   captions.dispose()
   await client.stop()
 })
+
+test('rolling views bound cue history without mutating snapshots', async () => {
+  const { client, final } = session()
+  const captions = createLiveCaptions(client, { maxCues: 1 })
+  captions.connect()
+  await client.start()
+  final('你好', words.slice(0, 2))
+  const previous = captions.getSnapshot()
+  final('你好 hello', words.slice(2))
+  expect(previous.cues[0]?.text).toBe('你好')
+  expect(captions.getSnapshot().cues.map(c => c.text)).toEqual(['hello'])
+  await client.stop()
+  captions.dispose()
+})
