@@ -9,16 +9,18 @@ import { createVoiceSearch, type VoiceSearchOptions } from '@voxkit/search'
 import { createVoiceCommands, type Commands, type CommandParams } from '@voxkit/commands'
 import type { Interaction } from '@voxkit/core/interaction'
 
-import type { ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import type { Voice, VoiceState, ModelState } from '@voxkit/core'
 
 const Context = createContext<Voice | null>(null)
 
-export function VoiceProvider({ client, children, disposeOnUnmount = true }: {
+export interface VoiceProviderProps {
   client: Voice
   children?: ReactNode
   disposeOnUnmount?: boolean
-}) {
+}
+
+export function VoiceProvider({ client, children, disposeOnUnmount = true }: VoiceProviderProps): ReactElement {
   useEffect(() => () => {
     if (disposeOnUnmount) void client.dispose().catch(() => {})
   }, [client, disposeOnUnmount])
@@ -65,7 +67,13 @@ function useLatest<T>(value: T) {
 
 const inactive = () => false
 
-function useControl(control: Interaction) {
+export interface VoiceControl {
+  active: boolean
+  start(): Promise<void>
+  stop(): Promise<void>
+}
+
+function useControl(control: Interaction): VoiceControl {
   const client = useVoiceClient()
   const active = useSyncExternalStore(client.subscribe, control.isActive, inactive)
   useEffect(() => () => { void control.dispose().catch(() => {}) }, [control])

@@ -79,3 +79,23 @@ test('language union matches engine, invalid tags fail type checking', () => {
   // @ts-expect-error unsupported language
   tinyasr({ language: 'invalid' })
 })
+
+test('stop during failed startup releases the session exactly once', async () => {
+  let closeCount = 0
+  let closing!: () => void
+  const ready = new Promise<void>(resolve => { closing = resolve })
+  const client = createVoice({
+    async cached() { return true },
+    async download() {},
+    async open() {
+      return {
+        async start() { throw Error('start failed') },
+        async stop() { closeCount++; closing(); await Bun.sleep(2) },
+      }
+    },
+  })
+  const starting = client.start()
+  await ready
+  await Promise.all([client.stop(), starting])
+  expect(closeCount).toBe(1)
+})

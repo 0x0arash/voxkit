@@ -29,19 +29,39 @@ export interface Session {
   stop(): Promise<void>
 }
 
-export interface VoiceAdapter {
-  open(events: {
+export interface VoiceEvents {
     signal: AbortSignal
     partial(text: string, words?: readonly TimedWord[]): void
     /** Complete committed transcript for this session. */
     final(text: string, words?: readonly TimedWord[]): void
     error(reason: Error): void
-  }): Promise<Session>
+}
+
+export interface VoiceAdapter {
+  open(events: VoiceEvents): Promise<Session>
   cached(): Promise<boolean>
   download(signal: AbortSignal, progress: (amount: number) => void): Promise<void>
 }
 
-function createModel(adapter: VoiceAdapter) {
+export interface SnapshotStore<S> {
+  getSnapshot(): S
+  getServerSnapshot(): S
+  subscribe(listener: () => void): () => void
+}
+
+export interface VoiceModel extends SnapshotStore<ModelState> {
+  check(): Promise<boolean>
+  download(): Promise<boolean>
+  cancel(): void
+}
+
+export interface Voice extends SnapshotStore<VoiceState>, Session {
+  model: VoiceModel
+  fail(reason: unknown): void
+  dispose(): Promise<void>
+}
+
+function createModel(adapter: VoiceAdapter): VoiceModel {
   const { update, ...state } = store<ModelState>({ status: 'unknown', progress: 0, error: null })
   let pending: Promise<boolean> | undefined
   let controller: AbortController | undefined
@@ -83,7 +103,7 @@ function createModel(adapter: VoiceAdapter) {
 
 const initial: VoiceState = { words: [], draft: [], status: 'idle', text: '', partial: '', error: null }
 
-export function createVoice(adapter: VoiceAdapter) {
+export function createVoice(adapter: VoiceAdapter): Voice {
   const { update, ...state } = store(initial)
   const model = createModel(adapter)
   let current: AbortController | undefined
@@ -137,7 +157,10 @@ export function createVoice(adapter: VoiceAdapter) {
         }
       } catch (reason) {
         if (signal.aborted) return
-        try { await session?.stop() } catch { /* preserve startup error */ }
+        // Transfer ownership before awaiting cleanup so a concurrent stop cannot release twice.
+        const failed = session
+        session = undefined
+        try { await failed?.stop() } catch { /* preserve startup error */ }
         if (!signal.aborted) {
           owner.abort()
           current = session = starting = undefined
@@ -158,7 +181,5 @@ export function createVoice(adapter: VoiceAdapter) {
 
   return { ...state, model, start, stop, fail, dispose() { model.cancel(); return stop() } }
 }
-
-export type Voice = ReturnType<typeof createVoice>
 
 export type { Interaction } from './interaction.js'
