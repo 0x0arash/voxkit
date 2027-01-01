@@ -37,6 +37,14 @@
     "playground": "bun run build && vite apps/playground",
     "build:playground": "bun run build && vite build apps/playground",
     "test:forms": "bun run build && node scripts/forms.mjs",
-    "test:packages": "bun run packages && bun tooling/build/verify.ts"
+    "test:packages": "bun run packages && bun tooling/build/verify.ts",
+    "bench": "bun run build && bun benchmarks/runtime.ts",
+    "api:check": "bun run build && bun tooling/build/api.ts",
+    "api:update": "bun run build && bun tooling/build/api.ts --write",
+    "docs": "bun run --cwd apps/docs dev",
+    "build:docs": "bun run --cwd apps/docs build",
+    "start:docs": "bun run --cwd apps/docs start",
+    "test:docs": "node scripts/docs.mjs",
+    "release:check": "bun run check && bun run api:check && bun run test && bun run size && bun run bench && bun run test:packages && bun run build:playground && bun run test:forms && bun run build:docs && bun run test:docs"
   }
 }

@@ -1,0 +1,71 @@
+---
+title: Getting started
+description: Add on-device transcription to a web application with TypeScript.
+---
+
+Voxkit exposes speech recognition as a framework-independent client. The [React adapter](/docs/react) adds hooks over that same client.
+
+## Install
+
+These commands target the 1.0 packages. Before the npm release, use the [local workspace instructions](https://github.com/0x0arash/voxkit#bun-workspaces).
+
+```sh
+bun add voxkit tinyasr-web
+# or
+npm install voxkit tinyasr-web
+```
+
+Use HTTPS or localhost. For Vite development, add `optimizeDeps: { exclude: ['tinyasr-web'] }` to keep worker and WebAssembly asset URLs intact.
+
+## Connect the microphone
+
+Add a button and a live transcript to your page.
+
+```html
+<button id="talk">Start listening</button>
+<p id="transcript" dir="auto" aria-live="polite"></p>
+```
+
+In a browser module, create the client and bind those elements.
+
+```ts
+import { createVoice } from 'voxkit'
+import { tinyasr } from 'voxkit/tinyasr'
+
+const voice = createVoice(tinyasr({ language: 'en' }))
+const button = document.querySelector<HTMLButtonElement>('#talk')!
+const output = document.querySelector<HTMLElement>('#transcript')!
+
+const off = voice.subscribe(() => {
+  const { status, text, partial, error } = voice.getSnapshot()
+  output.textContent = error?.message ?? [text, partial].filter(Boolean).join(' ')
+  button.disabled = status === 'starting' || status === 'stopping'
+  button.textContent = status === 'listening' ? 'Stop listening' : 'Start listening'
+})
+
+button.onclick = async () => {
+  try {
+    if (voice.getSnapshot().status === 'listening') await voice.stop()
+    else await voice.start()
+  } catch (error) {
+    console.error(error)
+  }
+}
+```
+
+The first start loads the selected model and requests microphone permission. Model size varies by language. Audio processing runs locally. Provide a keyboard alternative if permission is denied.
+
+## Session lifecycle
+
+A start resets the previous transcript. Draft text can change, and final text accumulates. Await stop to receive final words before switching interaction modes. On teardown call `off()` and `await voice.dispose()`. A caller-supplied stream remains the caller's responsibility.
+
+## Choose an integration
+
+- [Dictate into a field, run commands or search](/docs/interactions)
+- [Fill a typed form](/docs/forms)
+- [Observe speech or export captions](/docs/captions)
+- [Test a session without a microphone](/docs/testing)
+
+## Custom adapters
+
+Implement `VoiceAdapter` from `@voxkit/core`. Return a session from open. Respect the abort signal during initialization and release resources in stop even if start fails. Send drafts to partial and append-only cumulative transcripts to final. Supply only the new timed words on each final. See the [complete signatures](/docs/reference).

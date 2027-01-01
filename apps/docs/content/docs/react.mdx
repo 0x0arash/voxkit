@@ -1,0 +1,41 @@
+---
+title: React integration
+description: Share recognition state across components with selective subscriptions.
+---
+
+Install React 18 or later alongside the packages in [Getting started](/docs). Create a client once per provider and start capture from a user gesture.
+
+## Provider and controls
+
+```tsx
+'use client'
+import { useState } from 'react'
+import { createVoice } from 'voxkit'
+import { tinyasr } from 'voxkit/tinyasr'
+import { VoiceProvider, useVoiceClient, useVoice } from 'voxkit/react'
+
+export function App() {
+  const [client] = useState(() => createVoice(tinyasr({ language: 'en' })))
+  return <VoiceProvider client={client}><Dictate /></VoiceProvider>
+}
+
+function Dictate() {
+  const client = useVoiceClient()
+  const { status, text, partial, error } = useVoice()
+  const active = status === 'listening'
+  return <>
+    <button disabled={status === 'starting' || status === 'stopping'}
+      onClick={() => void (active ? client.stop() : client.start()).catch(console.error)}>
+      {active ? 'Stop' : 'Dictate'}
+    </button>
+    <p dir="auto">{text} <em>{partial}</em></p>
+    {error && <p role="alert">{error.message}</p>}
+  </>
+}
+```
+
+For narrow subscriptions use `useVoice(s => s.status)` or `useVoiceModel(s => s.progress)`. Return primitives or stable references. The provider disposes its client on unmount. Set `disposeOnUnmount={false}` when managing lifetime externally.
+
+## Server rendering
+
+Import the hooks in a client component. Keep microphone access in event handlers and create a fresh client for each application instance. A provider owns cleanup unless you pass `disposeOnUnmount={false}`.

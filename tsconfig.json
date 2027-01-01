@@ -12,5 +12,8 @@
     "benchmarks",
     "examples",
     "apps"
+  ],
+  "exclude": [
+    "apps/docs"
   ]
 }

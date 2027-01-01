@@ -1,0 +1,71 @@
+---
+title: Dictation, commands and search
+description: Choose which interaction owns the current session.
+---
+
+Start a mode from a user gesture. One client accepts one active mode so dictation cannot accidentally trigger a command. Await the current mode's stop before switching. Stop keeps the final flush. Dispose ignores late results and cancels pending work. Call dispose on teardown for each framework-independent controller. React hooks handle disposal automatically.
+
+## Framework-independent controllers
+
+```ts
+import { createVoiceCommands, createVoiceInput, createVoiceSearch, textField } from 'voxkit'
+
+// Use the client from Getting started, named voice here.
+const field = document.querySelector('textarea')!
+const dictation = createVoiceInput(voice, textField(() => field))
+const commands = createVoiceCommands(voice, {
+  'open settings': () => console.log('settings'),
+  'open :page': ({ page }) => console.log(page),
+  'search for :query*': ({ query }) => console.log(query),
+})
+const search = createVoiceSearch(voice, {
+  debounce: 150,
+  onPreview: (query, signal) => console.log('preview', query, signal.aborted),
+  onSearch: (query, signal) => console.log('committed', query, signal.aborted),
+})
+
+async function switchToSearch() {
+  await dictation.stop()
+  await commands.stop()
+  await search.start()
+}
+```
+
+The same factories are available through `voxkit/input`, `voxkit/commands` and `voxkit/search`.
+
+## React controls
+
+Render inside the provider from [React integration](/docs/react).
+
+```tsx
+import { useRef, useState } from 'react'
+import { textField } from 'voxkit'
+import { useVoiceInput, useVoiceCommands, useVoiceSearch, useVoice } from 'voxkit/react'
+
+function Tools() {
+  const ref = useRef<HTMLTextAreaElement>(null)
+  const [note, setNote] = useState('')
+  const [query, setQuery] = useState('')
+  const input = useVoiceInput(textField(() => ref.current, setNote))
+  const commands = useVoiceCommands({
+    'find :term*': ({ term }) => setQuery(term),
+  })
+  const search = useVoiceSearch({ onPreview: setQuery, onSearch: setQuery })
+  const status = useVoice(s => s.status)
+  return <>
+    <textarea ref={ref} value={note} onChange={e => setNote(e.target.value)} />
+    <output>{query}</output>
+    {Object.entries({ input, commands, search }).map(([name, mode]) =>
+      <button key={name}
+        disabled={mode.active ? status === 'stopping' : !['idle', 'error'].includes(status)}
+        onClick={() => void (mode.active ? mode.stop() : mode.start()).catch(console.error)}>
+        {mode.active ? 'Stop' : name}
+      </button>
+    )}
+  </>
+}
+```
+
+- **Input** reads the current selection on each commit. Use a stable field reference. For custom editors supply read and write functions using UTF-16 offsets in `{ value, start, end }`. Choose insert (default), append or replace. Replace overwrites the field once per session. Render interim speech separately with `useVoice(s => s.partial)`.
+- **Commands** match each new finalized segment once. Adapters should emit append-only cumulative finals with one command per segment. Literals ignore case and trailing sentence punctuation. Use :page for one word and :query* for one or more words at the end. Captures preserve case and are strings. A literal scores two, a single capture one, and a rest capture zero. Highest score wins, then declaration order. Use createCommandMatcher to test phrases without a microphone. Changing the React command keys replaces the controller.
+- **Search** previews the full draft after 200 ms by default. Each distinct cumulative final submits immediately. Pass the supplied signal to fetch, handle cancellation and check signal.aborted before applying asynchronous results. Stop cancels previews and lets a final request finish. Dispose cancels both.

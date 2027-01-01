@@ -1,0 +1,38 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+@source '../node_modules/fumadocs-ui/dist';
+@source '../content';
+:root { --color-fd-primary:#006a57 }
+.dark { --color-fd-primary:#7ce3bb }
+
+.vk{background:#f7f8f2;color:#12362f;font:16px/1.55 system-ui,sans-serif;min-height:100vh;width:100%;flex:1}
+.vk main{width:min(1180px,90%);margin:auto;padding-bottom:60px}
+.vk header,.vk nav,.vk .logo,.vk .actions,.vk .actions a,.vk button,.vk figcaption,.vk h2{display:flex;align-items:center;justify-content:space-between}
+.vk header{padding:25px 0;border-bottom:1px solid #cddad0}
+.vk .logo{font-weight:780;letter-spacing:-1.2px;font-size:25px;gap:8px}
+.vk nav{gap:clamp(12px,3vw,36px);font-size:14px;font-weight:580}
+.vk a:hover{color:#008564}
+.vk .hero{display:grid;grid-template-columns:1.15fr 1fr;gap:5%;align-items:center;padding:clamp(48px,8vw,120px) 0}
+.vk .eyebrow,.vk figcaption{font:600 12px ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:#15765f}
+.vk h1{font-size:clamp(44px,6vw,82px);font-weight:650;letter-spacing:-.065em;line-height:1.04;margin:22px 0}
+.vk i{font-family:Georgia,serif;color:#08755d;font-weight:400;letter-spacing:-.055em}
+.vk p{color:#49615a;font-size:18px;max-width:475px}
+.vk .actions{justify-content:start;gap:12px;margin-top:33px;flex-wrap:wrap}
+.vk .actions a,.vk button{padding:0 18px;height:48px;border-radius:11px;gap:12px;background:#134639;color:white;font-weight:600;font-size:15px;cursor:pointer}
+.vk button{font:13px monospace;background:transparent;border:1px solid #bdd0c4;color:inherit}
+.vk button:hover,.vk .features a:hover{background:#e8f3e8}
+.vk figure{border-radius:26px;padding:clamp(18px,3vw,38px);background:#0c352f;color:#f8fff9;box-shadow:0 25px 55px -36px #0b4a3d80;min-width:0}
+.vk figcaption{color:#a9d1c4;font-size:11px}
+.vk figure svg{margin:18px 0 4px;width:100%}
+.vk .phrase{font-size:clamp(20px,2.2vw,32px);text-align:center;letter-spacing:-.03em}
+.vk mark{background:transparent;color:#dcfa9c}
+.vk pre{font:clamp(11px,1.1vw,14px)/1.8 monospace;padding:18px;background:#092a26;border-radius:13px;margin-top:26px;overflow:auto}
+.vk em{color:#7bdfbf;font-style:normal}
+.vk b{color:#dcfa9c;font-weight:400}
+.vk .features{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #cddad0}
+.vk .features a{padding:25px 18px}
+.vk h2{font-size:18px;font-weight:650;margin:16px 0 4px}
+.vk .features p{font-size:15px}
+@media(max-width:850px){.vk .hero{grid-template-columns:1fr;gap:40px}.vk .features{grid-template-columns:1fr 1fr}.vk figure{max-width:560px}.vk header .logo{font-size:21px}}
+@media(max-width:480px){.vk .features{grid-template-columns:1fr}.vk .features a{padding:16px 0}.vk nav{font-size:12px}.vk pre{padding:10px}}

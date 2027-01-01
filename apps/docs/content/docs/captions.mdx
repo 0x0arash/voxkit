@@ -1,0 +1,89 @@
+---
+title: Activity and captions
+description: Detect speech independently, synchronize words and export subtitles.
+---
+
+## Standalone activity
+
+Install `bun add @ozymandiasthegreat/vad@2.0.7` to use the optional WebRTC adapter. It loads a small WASM classifier on start. No transcription engine, language pack or React dependency is needed.
+
+```ts
+import { createVoiceActivity } from 'voxkit/activity'
+import { webRTCActivity } from 'voxkit/webrtc'
+
+const activity = createVoiceActivity(webRTCActivity({ mode: 2 }), {
+  minSpeechMs: 80,
+  silenceMs: 400,
+  levelIntervalMs: 80,
+  onSpeechStart: ms => console.log('speech started', ms),
+  onSpeechEnd: ({ start, end }) => console.log('speech duration', end - start),
+})
+const off = activity.subscribe(() => {
+  const { speaking, level, error } = activity.getSnapshot()
+  console.log(speaking, level, error)
+})
+// Start from a user gesture. On teardown call off() and await activity.dispose().
+```
+
+Call `await activity.start()` and `await activity.stop()` to control capture. Speech segment boundaries are milliseconds on the processed frame clock. The end excludes the configured trailing silence. Level is normalized RMS. WebRTC mode ranges from 0 to 3, with higher values rejecting more sounds. Classification can mistake other sounds for speech. This detector observes speech independently of TinyASR and does not gate recognition.
+
+Browser capture requires a secure context, AudioWorklet, a 16 kHz AudioContext and a policy allowing blob worklet scripts. For a custom source, implement ActivityAdapter or call `await createWebRTCDetector(2)` from voxkit/webrtc and pass exactly 320 mono Float32 samples per process call at 16 kHz. Dispose the detector after use.
+
+## Shared capture and subtitles
+
+```ts
+import { createVoice, createVoiceActivity, createLiveCaptions, exportCaptions } from 'voxkit'
+import { tinyasr } from 'voxkit/tinyasr'
+import { webRTCActivity } from 'voxkit/webrtc'
+
+async function begin(stream: MediaStream) {
+  const voice = createVoice(tinyasr({ language: 'en', stream }))
+  const activity = createVoiceActivity(webRTCActivity({ stream }))
+  const captions = createLiveCaptions(voice, { maxChars: 42, maxSeconds: 6 })
+  captions.connect()
+  const off = captions.subscribe(() => {
+    const { cues, partial } = captions.getSnapshot()
+    console.log(cues.at(-1)?.text, partial)
+  })
+  async function finish() {
+    try {
+      await Promise.all([voice.stop(), activity.stop()])
+      return exportCaptions(captions.getSnapshot().cues, 'vtt')
+    } finally {
+      off()
+      captions.dispose()
+    }
+  }
+  try {
+    await Promise.all([voice.start(), activity.start()])
+    return finish
+  } catch (error) {
+    await finish()
+    throw error
+  }
+}
+```
+
+Pass the same microphone or media stream to both adapters. The caller owns the stream and stops its tracks after use. Start times can differ during model loading. Preload the model before playback if needed.
+
+Captions observe any recognition mode and never control capture. Connect before starting. Each final batch creates one or more immutable cues. Interim words appear only in draft. Changing the client or React segmentation settings starts a new observer without replaying prior batches. For a rolling view set maxCues. Omit that limit for full SRT or VTT exports. Only retained cues are exported.
+
+Timed words use **seconds**. For existing recordings call `segmentCaptions(transcript.words)` then `captionAt(cues, media.currentTime)` to find the active cue and word. Custom recognition adapters pass current draft words as the second argument to partial and only newly committed words as the second argument to final. Text-only adapters still expose text and partial, without invented timestamps.
+
+## React observers
+
+```tsx
+import type { VoiceActivity } from 'voxkit'
+import { useLiveCaptions, useVoiceActivity } from 'voxkit/react'
+
+function Subtitles({ activity }: { activity: VoiceActivity }) {
+  const speaking = useVoiceActivity(activity, s => s.speaking)
+  const { cues, partial } = useLiveCaptions({ maxCues: 2 })
+  return <section data-speaking={speaking} dir="auto">
+    {cues.map((cue, i) => <div key={cue.start + '-' + i}>{cue.text}</div>)}
+    <em>{partial}</em>
+  </section>
+}
+```
+
+Use inside VoiceProvider for captions. The activity hook also works independently outside the provider. Keep the activity client stable and dispose it in its owner. The hooks unsubscribe on unmount.
