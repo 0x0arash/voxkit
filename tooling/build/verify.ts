@@ -17,11 +17,22 @@ import assert from 'node:assert/strict'
 import { createVoice, createVoiceForm } from 'voxkit'
 import { createVoiceForm as subpath } from 'voxkit/forms'
 import { createVoiceForm as scoped } from '@voxkit/forms'
+import { createVoiceMock } from 'voxkit/testing'
+import { createVoiceInspector } from 'voxkit/devtools'
+import { createActivityMock } from '@voxkit/testing'
+import { mountDevtools } from '@voxkit/devtools'
 import { tinyasr } from 'voxkit/tinyasr'
 import { reactHookForm } from 'voxkit/react-hook-form'
 assert.equal(createVoiceForm, subpath)
 assert.equal(subpath, scoped)
 assert.equal(typeof reactHookForm, 'function')
+const mock = createVoiceMock()
+const inspector = createVoiceInspector(mock.client, { now: mock.now, activity: createActivityMock().activity })
+inspector.connect()
+await mock.replay([{ type: 'start' }, { type: 'speak', text: 'hi', afterMs: 20 }, { type: 'stop' }])
+assert.equal(inspector.getSnapshot().firstFinalMs, 20)
+assert.equal(typeof mountDevtools, 'function')
+inspector.dispose()
 const voice = createVoice(tinyasr({ language: 'en' }))
 let value = ''
 const controller = createVoiceForm(voice, {

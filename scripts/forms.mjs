@@ -1,10 +1,11 @@
 import { chromium } from 'playwright-core'
-import { createServer } from 'vite'
+import { createServer, preview } from 'vite'
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 
-const server = await createServer({ root: 'apps/playground', server: { host: '127.0.0.1' } })
-await server.listen()
+const config = { root: 'apps/playground', server: { host: '127.0.0.1' }, preview: { host: '127.0.0.1' } }
+const server = process.env.VOXKIT_PREVIEW ? await preview(config) : await createServer(config)
+if (!process.env.VOXKIT_PREVIEW) await server.listen()
 let browser
 try {
   const wav = process.env.VOXKIT_TEST_WAV
@@ -14,7 +15,8 @@ try {
   ] })
   const page = await browser.newPage()
   page.setDefaultTimeout(7000)
-  page.on('pageerror', e => console.error(e.message))
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
   const remote = []
   page.on('request', r => { if (r.url().startsWith('https:')) remote.push(r.url()) })
   await page.goto(server.resolvedUrls.local[0])
@@ -43,6 +45,7 @@ try {
     console.log('Recognized:', (await page.getByRole('textbox', { name: 'Voice notes' }).inputValue()).slice(0,120))
     assert(await page.getByText('↓ SRT').isEnabled())
   }
+  assert.deepEqual(errors, [])
   console.log('Playground verified')
 } finally {
   await browser?.close()
