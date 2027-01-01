@@ -10,5 +10,5 @@ export function session(flush = '') {
       return { async start() {}, async stop() { if (flush) sink.final(flush) } }
     },
   })
-  return { client, final: (s: string) => events.final(s), partial: (s: string) => events.partial(s) }
+  return { client, final: (...args: Parameters<typeof events.final>) => events.final(...args), partial: (...args: Parameters<typeof events.partial>) => events.partial(...args) }
 }

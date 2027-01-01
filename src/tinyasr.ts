@@ -26,12 +26,12 @@ export function tinyasr({ language, beam = 0, instant = false, ...capture }: Tin
       const mic = await runtime.createRecognizer({ lang: language, signal: events.signal, beam, instant })
       let text = ''
       const off = [
-        mic.on('partial', words => events.partial(runtime.wordsToText(words))),
+        mic.on('partial', words => events.partial(runtime.wordsToText(words), words)),
         mic.on('final', words => {
           if (!words.length) return
           if (text && !words[0]?.join && !text.endsWith('\n')) text += ' '
           text += runtime.wordsToText(words)
-          events.final(text)
+          events.final(text, words)
         }),
         mic.on('error', events.error),
       ]

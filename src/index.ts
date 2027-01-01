@@ -1,5 +1,17 @@
+import { store, asError } from './store.js'
+
+export interface TimedWord {
+  readonly text: string
+  readonly start: number
+  readonly end: number
+  readonly join?: boolean
+}
+
 export interface VoiceState {
   readonly status: 'idle' | 'starting' | 'listening' | 'stopping' | 'error'
+  /** Latest committed batch and replaceable draft, in seconds. */
+  readonly words: readonly TimedWord[]
+  readonly draft: readonly TimedWord[]
   readonly text: string
   readonly partial: string
   readonly error: Error | null
@@ -20,34 +32,13 @@ export interface Session {
 export interface VoiceAdapter {
   open(events: {
     signal: AbortSignal
-    partial(text: string): void
+    partial(text: string, words?: readonly TimedWord[]): void
     /** Complete committed transcript for this session. */
-    final(text: string): void
+    final(text: string, words?: readonly TimedWord[]): void
     error(reason: Error): void
   }): Promise<Session>
   cached(): Promise<boolean>
   download(signal: AbortSignal, progress: (amount: number) => void): Promise<void>
-}
-
-function store<T extends object>(initial: T) {
-  let state = initial
-  const listeners = new Set<() => void>()
-  return {
-    getSnapshot: () => state,
-    getServerSnapshot: () => initial,
-    subscribe(listener: () => void) {
-      listeners.add(listener)
-      return () => { listeners.delete(listener) }
-    },
-    update(patch: Partial<T>) {
-      state = { ...state, ...patch }
-      for (const listener of listeners) listener()
-    },
-  }
-}
-
-function asError(reason: unknown) {
-  return reason instanceof Error ? reason : new Error(String(reason))
 }
 
 function createModel(adapter: VoiceAdapter) {
@@ -90,7 +81,7 @@ function createModel(adapter: VoiceAdapter) {
   return { ...state, check: () => run(false), download: () => run(true), cancel: () => controller?.abort() }
 }
 
-const initial: VoiceState = { status: 'idle', text: '', partial: '', error: null }
+const initial: VoiceState = { words: [], draft: [], status: 'idle', text: '', partial: '', error: null }
 
 export function createVoice(adapter: VoiceAdapter) {
   const { update, ...state } = store(initial)
@@ -113,7 +104,7 @@ export function createVoice(adapter: VoiceAdapter) {
         throw reason
       } finally {
         current = session = starting = stopping = undefined
-        update({ status: state.getSnapshot().error ? 'error' : 'idle', partial: '' })
+        update({ status: state.getSnapshot().error ? 'error' : 'idle', partial: '', draft: [] })
       }
     })
     current.abort()
@@ -132,8 +123,8 @@ export function createVoice(adapter: VoiceAdapter) {
         if (signal.aborted) return
         session = await adapter.open({
           signal,
-          partial: partial => { if (!signal.aborted) update({ partial }) },
-          final: text => { if (current === owner) update({ text, partial: '' }) },
+          partial: (partial, draft = []) => { if (!signal.aborted) update({ partial, draft }) },
+          final: (text, words = []) => { if (current === owner) update({ text, words, partial: '', draft: [] }) },
           error(error) {
             if (!signal.aborted) fail(error)
           },
@@ -150,7 +141,7 @@ export function createVoice(adapter: VoiceAdapter) {
         if (!signal.aborted) {
           owner.abort()
           current = session = starting = undefined
-          update({ status: 'error', error: asError(reason), partial: '' })
+          update({ status: 'error', error: asError(reason), partial: '', draft: [] })
           throw reason
         }
       }
