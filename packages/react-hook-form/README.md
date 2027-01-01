@@ -2,6 +2,8 @@
 
 React Hook Form adapter for typed spoken field updates and validation.
 
+[Documentation](https://voxkit-docs.pages.dev/docs/forms#react-hook-form) · [Live playground](https://voxkit-playground.pages.dev) · [API reference](https://voxkit-docs.pages.dev/docs/reference#voxkitreact-hook-form) · [Report an issue](https://github.com/0x0arash/voxkit/issues)
+
 ```sh
 npm install @voxkit/react-hook-form react-hook-form@^7.55.0 react
 ```
@@ -9,7 +11,5 @@ npm install @voxkit/react-hook-form react-hook-form@^7.55.0 react
 ```ts
 import { reactHookForm } from '@voxkit/react-hook-form'
 ```
-
-[Documentation and examples](https://github.com/0x0arash/voxkit#readme) · [API reference](https://github.com/0x0arash/voxkit/blob/main/apps/docs/content/docs/reference.mdx) · [Report an issue](https://github.com/0x0arash/voxkit/issues)
 
 ES modules with TypeScript declarations. MIT license. Third-party runtimes and model assets have their own terms.
