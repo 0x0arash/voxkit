@@ -43,6 +43,12 @@
     },
     {
       "path": "../react-hook-form"
+    },
+    {
+      "path": "../testing"
+    },
+    {
+      "path": "../devtools"
     }
   ]
 }

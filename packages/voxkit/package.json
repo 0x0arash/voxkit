@@ -1,6 +1,6 @@
 {
   "name": "voxkit",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "type": "module",
   "sideEffects": false,
   "files": [
@@ -51,6 +51,18 @@
     "./react-hook-form": {
       "types": "./dist/react-hook-form.d.ts",
       "import": "./dist/react-hook-form.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js"
+    },
+    "./devtools": {
+      "types": "./dist/devtools.d.ts",
+      "import": "./dist/devtools.js"
+    },
+    "./devtools/react": {
+      "types": "./dist/devtools-react.d.ts",
+      "import": "./dist/devtools-react.js"
     }
   },
   "dependencies": {
@@ -64,7 +76,9 @@
     "@voxkit/webrtc": "workspace:*",
     "@voxkit/react": "workspace:*",
     "@voxkit/forms": "workspace:*",
-    "@voxkit/react-hook-form": "workspace:*"
+    "@voxkit/react-hook-form": "workspace:*",
+    "@voxkit/testing": "workspace:*",
+    "@voxkit/devtools": "workspace:*"
   },
   "publishConfig": {
     "access": "public"

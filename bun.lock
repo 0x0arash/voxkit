@@ -43,46 +43,60 @@
     },
     "packages/activity": {
       "name": "@voxkit/activity",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "@voxkit/core": "workspace:*",
       },
     },
     "packages/captions": {
       "name": "@voxkit/captions",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "@voxkit/core": "workspace:*",
       },
     },
     "packages/commands": {
       "name": "@voxkit/commands",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "@voxkit/core": "workspace:*",
       },
     },
     "packages/core": {
       "name": "@voxkit/core",
-      "version": "0.4.0",
+      "version": "0.5.0",
+    },
+    "packages/devtools": {
+      "name": "@voxkit/devtools",
+      "version": "0.5.0",
+      "dependencies": {
+        "@voxkit/activity": "workspace:*",
+        "@voxkit/core": "workspace:*",
+      },
+      "peerDependencies": {
+        "react": ">=18",
+      },
+      "optionalPeers": [
+        "react",
+      ],
     },
     "packages/forms": {
       "name": "@voxkit/forms",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "@voxkit/core": "workspace:*",
       },
     },
     "packages/input": {
       "name": "@voxkit/input",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "@voxkit/core": "workspace:*",
       },
     },
     "packages/react": {
       "name": "@voxkit/react",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "@voxkit/activity": "workspace:*",
         "@voxkit/captions": "workspace:*",
@@ -101,7 +115,7 @@
     },
     "packages/react-hook-form": {
       "name": "@voxkit/react-hook-form",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "@voxkit/forms": "workspace:*",
       },
@@ -114,14 +128,22 @@
     },
     "packages/search": {
       "name": "@voxkit/search",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
+        "@voxkit/core": "workspace:*",
+      },
+    },
+    "packages/testing": {
+      "name": "@voxkit/testing",
+      "version": "0.5.0",
+      "dependencies": {
+        "@voxkit/activity": "workspace:*",
         "@voxkit/core": "workspace:*",
       },
     },
     "packages/tinyasr": {
       "name": "@voxkit/tinyasr",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "@voxkit/core": "workspace:*",
       },
@@ -134,24 +156,26 @@
     },
     "packages/voxkit": {
       "name": "voxkit",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "@voxkit/activity": "workspace:*",
         "@voxkit/captions": "workspace:*",
         "@voxkit/commands": "workspace:*",
         "@voxkit/core": "workspace:*",
+        "@voxkit/devtools": "workspace:*",
         "@voxkit/forms": "workspace:*",
         "@voxkit/input": "workspace:*",
         "@voxkit/react": "workspace:*",
         "@voxkit/react-hook-form": "workspace:*",
         "@voxkit/search": "workspace:*",
+        "@voxkit/testing": "workspace:*",
         "@voxkit/tinyasr": "workspace:*",
         "@voxkit/webrtc": "workspace:*",
       },
     },
     "packages/webrtc": {
       "name": "@voxkit/webrtc",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "@voxkit/activity": "workspace:*",
         "@voxkit/core": "workspace:*",
@@ -311,6 +335,8 @@
 
     "@voxkit/core": ["@voxkit/core@workspace:packages/core"],
 
+    "@voxkit/devtools": ["@voxkit/devtools@workspace:packages/devtools"],
+
     "@voxkit/forms": ["@voxkit/forms@workspace:packages/forms"],
 
     "@voxkit/input": ["@voxkit/input@workspace:packages/input"],
@@ -320,6 +346,8 @@
     "@voxkit/react-hook-form": ["@voxkit/react-hook-form@workspace:packages/react-hook-form"],
 
     "@voxkit/search": ["@voxkit/search@workspace:packages/search"],
+
+    "@voxkit/testing": ["@voxkit/testing@workspace:packages/testing"],
 
     "@voxkit/tinyasr": ["@voxkit/tinyasr@workspace:packages/tinyasr"],
 

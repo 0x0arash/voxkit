@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib'
 
 const budgets = {
-  voxkit: 5120, core: 1400, react: 3900, forms: 1550, 'react-hook-form': 500, tinyasr: 1100, input: 1000,
+  testing: 2700, devtools: 3500, voxkit: 5120, core: 1400, react: 3900, forms: 1550, 'react-hook-form': 500, tinyasr: 1100, input: 1000,
   commands: 1200, search: 850, captions: 1400, activity: 1050, webrtc: 1500,
 }
 for (const [name, budget] of Object.entries(budgets)) {
@@ -12,7 +12,10 @@ for (const [name, budget] of Object.entries(budgets)) {
   })
   const output = result.outputs[0]
   if (!output || !result.success) throw new AggregateError(result.logs)
-  const bytes = gzipSync(await output.text()).length
+  const code = await output.text()
+  if (!['testing', 'devtools'].includes(name) && /Voxkit DevTools|Start the mock session|Committed transcript/.test(code))
+    throw new Error(name + ' bundled development utilities')
+  const bytes = gzipSync(code).length
   console.log(name, bytes, 'bytes gzip excluding peers')
   if (bytes > budget) throw new Error(name + ' exceeds gzip budget of ' + budget)
 }
