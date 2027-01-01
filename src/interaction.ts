@@ -42,8 +42,7 @@ export function interaction(client: Voice, open: () => Sink): Interaction {
         } catch (reason) {
           // Never let application callbacks interrupt engine cleanup.
           detach?.()
-          void client.stop().catch(() => {})
-          queueMicrotask(() => { throw reason })
+          client.fail(reason)
         }
       })
       detach = () => {

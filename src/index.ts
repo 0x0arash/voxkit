@@ -135,10 +135,7 @@ export function createVoice(adapter: VoiceAdapter) {
           partial: partial => { if (!signal.aborted) update({ partial }) },
           final: text => { if (current === owner) update({ text, partial: '' }) },
           error(error) {
-            if (!signal.aborted) {
-              update({ error })
-              void stop().catch(() => {})
-            }
+            if (!signal.aborted) fail(error)
           },
         })
         if (signal.aborted) return
@@ -162,7 +159,13 @@ export function createVoice(adapter: VoiceAdapter) {
     return starting
   }
 
-  return { ...state, model, start, stop, dispose() { model.cancel(); return stop() } }
+  function fail(reason: unknown) {
+    if (!current) return
+    update({ error: asError(reason) })
+    void stop().catch(() => {})
+  }
+
+  return { ...state, model, start, stop, fail, dispose() { model.cancel(); return stop() } }
 }
 
 export type Voice = ReturnType<typeof createVoice>

@@ -37,3 +37,16 @@ test('exclusive ownership, append and replace, disposal drops late text', async 
   expect(field.value).toBe('hi there')
   await b.dispose()
 })
+
+test('field errors surface on the client and release capture', async () => {
+  const { client, final } = session()
+  const input = createVoiceInput(client, {
+    read() { throw new Error('missing field') },
+    write() {},
+  })
+  await input.start()
+  final('draft')
+  await client.stop()
+  expect(client.getSnapshot().error?.message).toBe('missing field')
+  expect(client.getSnapshot().status).toBe('error')
+})
