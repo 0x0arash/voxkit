@@ -1,6 +1,6 @@
 {
   "name": "voxkit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "packageManager": "bun@1.5.0",
   "peerDependencies": {
@@ -19,7 +19,7 @@
     "typescript": "7.1.2",
     "vite": "8.4.6"
   },
-  "description": "Headless speech recognition sessions with optional React and TinyASR adapters",
+  "description": "Framework-independent voice input, typed commands and search with optional React and TinyASR adapters",
   "sideEffects": false,
   "files": [
     "dist"
@@ -37,6 +37,18 @@
     "./tinyasr": {
       "types": "./dist/tinyasr.d.ts",
       "import": "./dist/tinyasr.js"
+    },
+    "./commands": {
+      "types": "./dist/commands.d.ts",
+      "import": "./dist/commands.js"
+    },
+    "./input": {
+      "types": "./dist/input.d.ts",
+      "import": "./dist/input.js"
+    },
+    "./search": {
+      "types": "./dist/search.d.ts",
+      "import": "./dist/search.js"
     }
   },
   "peerDependenciesMeta": {

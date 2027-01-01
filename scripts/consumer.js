@@ -1,0 +1,1 @@
+export { insertSpeech } from 'voxkit'
