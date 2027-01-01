@@ -1,5 +1,5 @@
-import type { ActivityAdapter, ActivityFrame } from './activity.js'
-import { asError } from './store.js'
+import type { ActivityAdapter, ActivityFrame } from '@voxkit/activity'
+import { asError } from '@voxkit/core/store'
 
 export type VadMode = 0 | 1 | 2 | 3
 

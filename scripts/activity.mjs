@@ -12,8 +12,8 @@ try {
   await page.route('**/*', route => route.request().url().startsWith(url) ? route.continue() : route.abort())
   await page.goto(url + 'scripts/smoke.html')
   const result = await page.evaluate(async () => {
-    const { webRTCActivity } = await import('/dist/webrtc.js')
-    const { createVoiceActivity } = await import('/dist/activity.js')
+    const { webRTCActivity } = await import('/packages/voxkit/dist/webrtc.js')
+    const { createVoiceActivity } = await import('/packages/voxkit/dist/activity.js')
     const context = new AudioContext()
     const output = context.createMediaStreamDestination()
     const tone = context.createOscillator()

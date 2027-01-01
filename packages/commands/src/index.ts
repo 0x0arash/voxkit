@@ -1,5 +1,5 @@
-import type { Voice } from './index.js'
-import { interaction, type Interaction } from './interaction.js'
+import type { Voice } from '@voxkit/core'
+import { interaction, type Interaction } from '@voxkit/core/interaction'
 
 type Key<S extends string> = S extends `:${infer K}*` ? K : S extends `:${infer K}` ? K : never
 type Keys<S extends string> = S extends `${infer Head} ${infer Tail}` ? Key<Head> | Keys<Tail> : Key<S>

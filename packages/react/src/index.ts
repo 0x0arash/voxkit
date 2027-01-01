@@ -1,15 +1,15 @@
 'use client'
 
 import { createContext, createElement, useContext, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react'
-import type { VoiceActivity, ActivityState } from './activity.js'
-import { createLiveCaptions, type LiveCaptionOptions, type CaptionState } from './captions.js'
-import { createVoiceInput, type VoiceInputOptions } from './input.js'
-import { createVoiceSearch, type VoiceSearchOptions } from './search.js'
-import { createVoiceCommands, type Commands, type CommandParams } from './commands.js'
-import type { Interaction } from './interaction.js'
+import type { VoiceActivity, ActivityState } from '@voxkit/activity'
+import { createLiveCaptions, type LiveCaptionOptions, type CaptionState } from '@voxkit/captions'
+import { createVoiceInput, type VoiceInputOptions } from '@voxkit/input'
+import { createVoiceSearch, type VoiceSearchOptions } from '@voxkit/search'
+import { createVoiceCommands, type Commands, type CommandParams } from '@voxkit/commands'
+import type { Interaction } from '@voxkit/core/interaction'
 
 import type { ReactNode } from 'react'
-import type { Voice, VoiceState, ModelState } from './index.js'
+import type { Voice, VoiceState, ModelState } from '@voxkit/core'
 
 const Context = createContext<Voice | null>(null)
 

@@ -1,20 +1,15 @@
 {
+  "extends": "./tooling/typescript/base.json",
   "compilerOptions": {
-    "target": "ES2022",
-    "module": "NodeNext",
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "verbatimModuleSyntax": true,
-    "skipLibCheck": true,
     "types": [
       "bun"
-    ],
-    "jsx": "react-jsx"
+    ]
   },
   "include": [
-    "src",
     "tests",
-    "scripts"
+    "scripts",
+    "tooling/build",
+    "benchmarks",
+    "examples"
   ]
 }

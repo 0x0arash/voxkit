@@ -27,8 +27,8 @@ try {
 
   await page.goto(server.resolvedUrls.local[0] + 'scripts/smoke.html')
   await page.evaluate(async instant => {
-    const { createVoice } = await import('/dist/index.js')
-    const { tinyasr } = await import('/dist/tinyasr.js')
+    const { createVoice } = await import('/packages/voxkit/dist/index.js')
+    const { tinyasr } = await import('/packages/voxkit/dist/tinyasr.js')
     window.voice = createVoice(tinyasr({ language: 'en', instant }))
   }, spark)
   assert(!requests.some(url => url.includes('tinyasr-web')))
@@ -39,7 +39,7 @@ try {
     await voice.start().catch(e=>{throw Error(String(e.cause??e))})
     await new Promise(resolve => setTimeout(resolve, 650))
     await voice.stop()
-    const { releaseTinyASR } = await import('/dist/tinyasr.js')
+    const { releaseTinyASR } = await import('/packages/voxkit/dist/tinyasr.js')
     await releaseTinyASR()
     return states
   })

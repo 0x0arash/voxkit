@@ -1,5 +1,5 @@
-import type { Voice } from './index.js'
-import { interaction, type Interaction } from './interaction.js'
+import type { Voice } from '@voxkit/core'
+import { interaction, type Interaction } from '@voxkit/core/interaction'
 
 export interface VoiceSearchOptions {
   onSearch(query: string, signal: AbortSignal): void

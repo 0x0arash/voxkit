@@ -1,5 +1,5 @@
-import type { TimedWord, Voice } from './index.js'
-import { store } from './store.js'
+import type { TimedWord, Voice } from '@voxkit/core'
+import { store } from '@voxkit/core/store'
 
 export interface CaptionCue {
   readonly text: string

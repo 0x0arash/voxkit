@@ -1,5 +1,5 @@
 import { test, expect } from 'bun:test'
-import { createWebRTCDetector } from '../src/webrtc.js'
+import { createWebRTCDetector } from 'voxkit/webrtc'
 
 test('real WebRTC WASM classifies silent and voiced frames locally', async () => {
   const detector = await createWebRTCDetector(0)

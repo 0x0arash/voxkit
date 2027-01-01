@@ -3,8 +3,8 @@ import { Window } from 'happy-dom'
 import { act } from 'react'
 import { renderToString } from 'react-dom/server'
 import { createRoot } from 'react-dom/client'
-import { createVoice, type VoiceAdapter } from '../src/index.js'
-import { VoiceProvider, useVoice, useVoiceModel } from '../src/react.js'
+import { createVoice, type VoiceAdapter } from 'voxkit'
+import { VoiceProvider, useVoice, useVoiceModel } from 'voxkit/react'
 
 test('SSR, selective updates and provider cleanup', async () => {
   let emit!: (s: string) => void

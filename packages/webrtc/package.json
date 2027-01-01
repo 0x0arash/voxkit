@@ -1,0 +1,34 @@
+{
+  "name": "@voxkit/webrtc",
+  "version": "0.3.0",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@voxkit/core": "workspace:*",
+    "@voxkit/activity": "workspace:*"
+  },
+  "peerDependencies": {
+    "@ozymandiasthegreat/vad": "^2.0.7"
+  },
+  "peerDependenciesMeta": {
+    "@ozymandiasthegreat/vad": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -b"
+  }
+}

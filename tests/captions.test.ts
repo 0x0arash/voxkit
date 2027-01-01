@@ -1,5 +1,5 @@
 import { test, expect } from 'bun:test'
-import { captionAt, createLiveCaptions, exportCaptions, segmentCaptions } from '../src/captions.js'
+import { captionAt, createLiveCaptions, exportCaptions, segmentCaptions } from 'voxkit/captions'
 import { session } from './session.js'
 
 const words = [

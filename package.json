@@ -1,13 +1,13 @@
 {
-  "name": "voxkit",
-  "version": "0.3.0",
+  "name": "voxkit-workspace",
+  "private": true,
   "type": "module",
   "packageManager": "bun@1.5.0",
-  "peerDependencies": {
-    "react": ">=18",
-    "tinyasr-web": "^0.5.2",
-    "@ozymandiasthegreat/vad": "^2.0.7"
-  },
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "examples/*"
+  ],
   "devDependencies": {
     "@ozymandiasthegreat/vad": "2.0.7",
     "@types/bun": "1.5.0",
@@ -19,71 +19,19 @@
     "react-dom": "19.3.1",
     "tinyasr-web": "0.5.2",
     "typescript": "7.1.2",
-    "vite": "8.4.6"
-  },
-  "description": "Headless voice input, typed commands, search, speech activity and live captions with optional React, WebRTC and TinyASR adapters",
-  "sideEffects": false,
-  "files": [
-    "dist"
-  ],
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
-    "./react": {
-      "types": "./dist/react.d.ts",
-      "import": "./dist/react.js"
-    },
-    "./tinyasr": {
-      "types": "./dist/tinyasr.d.ts",
-      "import": "./dist/tinyasr.js"
-    },
-    "./commands": {
-      "types": "./dist/commands.d.ts",
-      "import": "./dist/commands.js"
-    },
-    "./input": {
-      "types": "./dist/input.d.ts",
-      "import": "./dist/input.js"
-    },
-    "./search": {
-      "types": "./dist/search.d.ts",
-      "import": "./dist/search.js"
-    },
-    "./webrtc": {
-      "types": "./dist/webrtc.d.ts",
-      "import": "./dist/webrtc.js"
-    },
-    "./activity": {
-      "types": "./dist/activity.d.ts",
-      "import": "./dist/activity.js"
-    },
-    "./captions": {
-      "types": "./dist/captions.d.ts",
-      "import": "./dist/captions.js"
-    }
-  },
-  "peerDependenciesMeta": {
-    "react": {
-      "optional": true
-    },
-    "tinyasr-web": {
-      "optional": true
-    },
-    "@ozymandiasthegreat/vad": {
-      "optional": true
-    }
+    "vite": "8.4.6",
+    "voxkit": "workspace:*",
+    "@changesets/cli": "3.2.0"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "check": "tsc --noEmit",
-    "test": "bun test",
-    "size": "bun run build && bun scripts/size.ts",
-    "prepack": "bun run build",
+    "build": "tsc -b tsconfig.build.json",
+    "check": "bun run build && tsc --noEmit",
+    "test": "bun run build && bun test",
+    "size": "bun run build && bun benchmarks/size.ts",
     "test:browser": "bun run build && node scripts/browser.mjs",
     "test:spark": "bun run build && node scripts/browser.mjs --spark",
-    "test:activity": "bun run build && node scripts/activity.mjs"
+    "test:activity": "bun run build && node scripts/activity.mjs",
+    "changeset": "changeset",
+    "packages": "bun run build && bun tooling/build/pack.ts"
   }
 }

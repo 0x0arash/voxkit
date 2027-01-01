@@ -1,4 +1,4 @@
-import { asError, store } from './store.js'
+import { asError, store } from '@voxkit/core/store'
 
 export interface ActivityFrame {
   /** Duration in milliseconds, normalized RMS level and classifier verdict. */

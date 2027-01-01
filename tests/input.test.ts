@@ -1,5 +1,5 @@
 import { test, expect } from 'bun:test'
-import { createVoiceInput, type Selection } from '../src/input.js'
+import { createVoiceInput, type Selection } from 'voxkit/input'
 import { session } from './session.js'
 
 test('replace selection once, preserve manual changes, flush on stop', async () => {

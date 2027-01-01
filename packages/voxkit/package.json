@@ -1,0 +1,65 @@
+{
+  "name": "voxkit",
+  "version": "0.3.0",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./tinyasr": {
+      "types": "./dist/tinyasr.d.ts",
+      "import": "./dist/tinyasr.js"
+    },
+    "./commands": {
+      "types": "./dist/commands.d.ts",
+      "import": "./dist/commands.js"
+    },
+    "./input": {
+      "types": "./dist/input.d.ts",
+      "import": "./dist/input.js"
+    },
+    "./search": {
+      "types": "./dist/search.d.ts",
+      "import": "./dist/search.js"
+    },
+    "./webrtc": {
+      "types": "./dist/webrtc.d.ts",
+      "import": "./dist/webrtc.js"
+    },
+    "./activity": {
+      "types": "./dist/activity.d.ts",
+      "import": "./dist/activity.js"
+    },
+    "./captions": {
+      "types": "./dist/captions.d.ts",
+      "import": "./dist/captions.js"
+    }
+  },
+  "dependencies": {
+    "@voxkit/core": "workspace:*",
+    "@voxkit/input": "workspace:*",
+    "@voxkit/commands": "workspace:*",
+    "@voxkit/search": "workspace:*",
+    "@voxkit/activity": "workspace:*",
+    "@voxkit/captions": "workspace:*",
+    "@voxkit/tinyasr": "workspace:*",
+    "@voxkit/webrtc": "workspace:*",
+    "@voxkit/react": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -b"
+  }
+}

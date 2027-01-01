@@ -1,0 +1,38 @@
+{
+  "name": "@voxkit/react",
+  "version": "0.3.0",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@voxkit/core": "workspace:*",
+    "@voxkit/input": "workspace:*",
+    "@voxkit/commands": "workspace:*",
+    "@voxkit/search": "workspace:*",
+    "@voxkit/activity": "workspace:*",
+    "@voxkit/captions": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -b"
+  }
+}

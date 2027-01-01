@@ -1,4 +1,4 @@
-import type { VoiceAdapter } from './index.js'
+import type { VoiceAdapter } from '@voxkit/core'
 import type { Language } from './languages.js'
 import type { StartOptions, AudioSource, TranscribeOptions, Config } from 'tinyasr-web'
 
