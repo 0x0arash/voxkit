@@ -69,4 +69,4 @@ Register fields using the same nested paths. The adapter sets dirty and touched 
 
 ## Local demo
 
-Run `bun run playground` from the repository root. Start a session and send “Alex”, “31” and “submit form” separately. Choose Confirm profile. The simulator sends final segments through a local adapter and keeps the confirmation in memory.
+Run `bun run playground` and choose Voice form and English. Click Start listening, wait for the model and allow microphone access. Say “Alex”, “thirty one” and “submit form” with a pause after each phrase. Review the fields, correct them if necessary, and choose Confirm profile. Confirmation stays in memory. Stop listening when done.

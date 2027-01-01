@@ -1,6 +1,6 @@
 # Voxkit
 
-Framework-independent speech recognition sessions with optional React and TinyASR adapters. Local development preview of v0.4.0.
+Framework-independent speech recognition sessions with optional React and TinyASR adapters. Local development preview of v0.5.0.
 
 | Entry | Purpose | Peer dependencies |
 | --- | --- | --- |
@@ -12,16 +12,25 @@ Framework-independent speech recognition sessions with optional React and TinyAS
 | `voxkit/webrtc` | WebRTC VAD for PCM or browser capture | @ozymandiasthegreat/vad ^2.0.7 |
 | `voxkit/forms` | Typed field navigation, parsing and validation | None |
 | `voxkit/react-hook-form` | Nested paths and host validation | react-hook-form ^7.55.0 |
+| `voxkit/testing` | Deterministic recognition and activity fixtures | None |
+| `voxkit/devtools` | Inspector store and browser panel | None |
+| `voxkit/devtools/react` | React DevTools panel | React 18+ |
 
 ## Try the local package
 
-Run `bun install --frozen-lockfile` and `bun run playground` for a local simulated voice form. For Vite development add `optimizeDeps: { exclude: ['tinyasr-web'] }` to preserve worker and WASM asset URLs. Use localhost or HTTPS.
+Run `bun install --frozen-lockfile` and `bun run playground` for the live microphone playground. For Vite development add `optimizeDeps: { exclude: ['tinyasr-web'] }` to preserve worker and WASM asset URLs. Use localhost or HTTPS.
+
+## Speech playground and diagnostics in v0.5
+
+Choose Dictation, Voice form or Commands. Start listening downloads the selected TinyASR model if needed and requests microphone permission. A single stream feeds recognition and WebRTC activity detection. Stop listening releases the tracks and flushes captions. Download VTT or SRT for the current session. Dictation notes persist across sessions until cleared. Choose English for the sample command and form phrases. The optional DevTools panel starts collecting events when opened.
+
+Use createVoiceMock and createActivityMock in tests. Connect createVoiceInspector to any real or test client for timed, bounded diagnostics. [Testing and DevTools guide](apps/docs/testing.md).
 
 ## Bun workspaces
 
 The private root orchestrates builds. The public umbrella package lives in packages/voxkit. Each feature also has a direct scoped entry, for example @voxkit/commands, @voxkit/react and @voxkit/forms. The session engine lives in @voxkit/core. Framework and browser adapters depend on their host libraries through optional peers. The umbrella preserves all v0.3 import paths.
 
-- packages/ contains 12 independently buildable ESM workspaces with declarations and explicit dependency references.
+- packages/ contains 14 independently buildable ESM workspaces with declarations and explicit dependency references.
 - apps/docs/ contains the [form guide](apps/docs/forms.md). apps/playground/ runs the [React example](examples/react-vite/Profile.tsx).
 - tooling/typescript/ holds strict shared settings. tooling/build/ packs and tests the artifacts. benchmarks/ checks package and consumer bundles.
 - Run `bun run test:packages` to create all tarballs under artifacts/ and verify them in a temporary consumer. Before public release, merge the map in artifacts/local-dependencies.json into both dependencies and overrides in a separate local Bun app, then run bun install there. The generated paths refer to this checkout. The umbrella tarball alone requires the other packages.
@@ -260,7 +269,7 @@ Implement `VoiceAdapter` for another engine. Its `open` receives an abort signal
 - `bun run check` checks strict types including tests.
 - `bun run test:activity` checks Chrome with a local oscillator and a caller-owned stream.
 - `bun run test` builds all workspace references and runs the suite against public imports.
-- `bun run test:forms` checks the simulated form in Chrome.
+- `bun run test:forms` checks the playground controls in Chrome. Set VOXKIT_TEST_WAV to a spoken WAV file to test the actual English model through Chrome’s test microphone. Set VOXKIT_PREVIEW=1 after bun run build:playground to test the production build.
 - `bun run test:browser` uses Node, Chrome and a simulated microphone. It downloads the English model and checks lazy loading and session lifecycle. It does not measure accuracy.
 - `bun run size` builds ESM and declarations, measures minified gzip entry sizes excluding peers and enforces per-package budgets including 5 KiB for the umbrella entry.
 
