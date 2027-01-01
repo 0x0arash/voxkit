@@ -2,7 +2,11 @@
 
 [Automatic release history and package versions](https://github.com/0x0arash/voxkit/releases)
 
-## 1.0.0 — release candidate
+## 1.0.1
+
+- All 13 package READMEs now link to the [live playground](https://voxkit-playground.pages.dev), documentation and package-specific API reference. Each package homepage opens its guide.
+
+## 1.0.0
 
 - Stabilized the framework-independent client, model, snapshot and session contracts. Breaking change: use @voxkit/core and individual @voxkit feature packages. The unscoped preview entry has been removed.
 - Fixed duplicate cleanup when recognition fails during startup while a stop is in progress.
