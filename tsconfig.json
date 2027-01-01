@@ -10,6 +10,7 @@
     "scripts",
     "tooling/build",
     "benchmarks",
-    "examples"
+    "examples",
+    "apps"
   ]
 }

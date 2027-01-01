@@ -33,6 +33,9 @@
     "test:spark": "bun run build && node scripts/browser.mjs --spark",
     "test:activity": "bun run build && node scripts/activity.mjs",
     "changeset": "changeset",
-    "packages": "bun run build && bun tooling/build/pack.ts"
+    "packages": "bun run build && bun tooling/build/pack.ts",
+    "playground": "bun run build && vite apps/playground",
+    "build:playground": "bun run build && vite build apps/playground",
+    "test:forms": "bun run build && node scripts/forms.mjs"
   }
 }

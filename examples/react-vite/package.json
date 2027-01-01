@@ -1,0 +1,11 @@
+{
+  "name": "@example/profile",
+  "private": true,
+  "type": "module",
+  "exports": "./Profile.tsx",
+  "dependencies": {
+    "voxkit": "workspace:*",
+    "react": "19.3.1",
+    "react-hook-form": "7.95.0"
+  }
+}

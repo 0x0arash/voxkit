@@ -1,0 +1,14 @@
+{
+  "name": "@example/playground",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "voxkit": "workspace:*",
+    "react": "19.3.1",
+    "@example/profile": "workspace:*",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "vite": "8.4.6"
+  }
+}

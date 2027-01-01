@@ -1,0 +1,13 @@
+body { margin:0; background:#f0f5f1; color:#183429; font:16px/1.5 system-ui }
+main { max-width:580px; padding:5vh 5vw; margin:auto }
+header { font: bold 14px monospace; letter-spacing:1px }
+span { float:right; color:#176850 }
+h1 { letter-spacing:-.04em; line-height:1.1 }
+h2 { margin:0 }
+section,form { background:white; border:1px solid #c9dacf; padding:24px; border-radius:18px; margin-top:16px }
+label { display:block; font-weight:600 }
+input,button { border:1px solid #a2b9a9; padding:10px 14px; font:inherit; border-radius:9px }
+input { width:100%; box-sizing:border-box; margin:5px 0 14px; background:#fafcfb }
+button { background:#134837; color:white; margin:5px 6px 0 0; cursor:pointer }
+button:disabled { opacity:.55; cursor:default }
+[role=alert] { color:#a13128 }
