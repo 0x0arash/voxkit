@@ -32,10 +32,12 @@ jobs:
       attestations: read
     outputs:
       run: ${{ steps.ci.outputs.run }}
+      preview: ${{ steps.inspect.outputs.preview }}
       plan: ${{ steps.inspect.outputs.plan }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Select successful CI for this exact commit
         id: ci
@@ -67,7 +69,7 @@ jobs:
 
   publish:
     needs: preflight
-    if: inputs.mode == 'publish' && inputs.confirmation == github.sha && needs.preflight.outputs.plan != '' && github.ref == 'refs/heads/main' && github.repository == '0x0arash/voxkit'
+    if: inputs.mode == 'publish' && inputs.confirmation == github.sha && github.ref == 'refs/heads/main' && github.repository == '0x0arash/voxkit'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: npm
@@ -109,3 +111,35 @@ jobs:
           for item in "${entries[@]}"; do
             npm publish "./${item#*:}" --registry=https://registry.npmjs.org/ --access public --provenance --ignore-scripts
           done
+
+  github-release:
+    needs: [preflight, publish]
+    if: inputs.mode == 'publish' && inputs.confirmation == github.sha && github.ref == 'refs/heads/main' && github.repository == '0x0arash/voxkit'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      attestations: read
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.preflight.outputs.run }}
+          name: voxkit-packages
+          path: artifacts
+      - name: Verify all npm integrities and publish the reviewed changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+          PREVIEW: ${{ needs.preflight.outputs.preview }}
+        run: node tooling/build/preflight.mjs --final
