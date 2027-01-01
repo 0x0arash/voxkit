@@ -5,7 +5,7 @@ import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSy
 import { resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import assert from 'node:assert/strict'
-import { order } from './release-plan.mjs'
+import { initialOrder as order } from './release-plan.mjs'
 
 const base = mkdtempSync(resolve(tmpdir(), 'voxkit-rc-'))
 const destination = resolve('artifacts', 'bootstrap')

@@ -1,6 +1,6 @@
 import { test, expect } from 'bun:test'
 import { bootstrap, matchesTrust, version } from '../tooling/build/bootstrap.js'
-import { order } from '../tooling/build/release-plan.mjs'
+import { initialOrder as order } from '../tooling/build/release-plan.mjs'
 
 const packages = order.map(key => ({ name: '@voxkit/' + key, path: key, integrity: 'hash' }))
 

@@ -1,0 +1,47 @@
+{
+  "name": "@voxkit/microphone",
+  "version": "1.1.0",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@voxkit/core": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "description": "Shared browser microphone capture, permissions and live device selection",
+  "license": "MIT",
+  "author": "0x0arash and Voxkit contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0x0arash/voxkit.git",
+    "directory": "packages/microphone"
+  },
+  "bugs": {
+    "url": "https://github.com/0x0arash/voxkit/issues"
+  },
+  "homepage": "https://voxkit-docs.pages.dev/docs/sessions",
+  "keywords": [
+    "voxkit",
+    "microphone",
+    "audio",
+    "typescript"
+  ]
+}

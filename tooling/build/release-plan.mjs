@@ -4,10 +4,12 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 
-export const order = [
+export const initialOrder = [
   'core', 'activity', 'captions', 'commands', 'forms', 'input', 'search', 'tinyasr',
   'devtools', 'react', 'react-hook-form', 'testing', 'webrtc',
 ]
+
+export const order = [...initialOrder, 'microphone']
 
 export function inspect(directory, subjects) {
   assert.deepEqual(readdirSync('packages').sort(), [...order].sort())

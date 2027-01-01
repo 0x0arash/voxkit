@@ -11,7 +11,7 @@ test('release order includes all scoped packages exactly once, dependencies firs
     for (const dep of Object.keys(pkg.dependencies)) expect(seen.has(dep)).toBe(true)
     seen.add(pkg.name)
   }
-  expect(seen.size).toBe(13)
+  expect(seen.size).toBe(14)
 })
 
 test('missing names block releases and retries skip only matching content', () => {

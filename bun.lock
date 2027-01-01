@@ -65,6 +65,7 @@
         "@voxkit/core": "workspace:*",
         "@voxkit/devtools": "workspace:*",
         "@voxkit/input": "workspace:*",
+        "@voxkit/microphone": "workspace:*",
         "@voxkit/react": "workspace:*",
         "@voxkit/tinyasr": "workspace:*",
         "@voxkit/webrtc": "workspace:*",
@@ -134,6 +135,13 @@
     "packages/input": {
       "name": "@voxkit/input",
       "version": "1.0.1",
+      "dependencies": {
+        "@voxkit/core": "workspace:*",
+      },
+    },
+    "packages/microphone": {
+      "name": "@voxkit/microphone",
+      "version": "1.1.0",
       "dependencies": {
         "@voxkit/core": "workspace:*",
       },
@@ -559,6 +567,8 @@
     "@voxkit/forms": ["@voxkit/forms@workspace:packages/forms"],
 
     "@voxkit/input": ["@voxkit/input@workspace:packages/input"],
+
+    "@voxkit/microphone": ["@voxkit/microphone@workspace:packages/microphone"],
 
     "@voxkit/react": ["@voxkit/react@workspace:packages/react"],
 

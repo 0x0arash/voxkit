@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, existsSync, mkdtempSync, copyFileSync } fr
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
-import { order } from './release-plan.mjs'
+import { initialOrder as order } from './release-plan.mjs'
 
 export const version = '1.0.0-rc.0'
 const registry = 'https://registry.npmjs.org/'

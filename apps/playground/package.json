@@ -16,7 +16,8 @@
     "@voxkit/input": "workspace:*",
     "@voxkit/react": "workspace:*",
     "@voxkit/tinyasr": "workspace:*",
-    "@voxkit/webrtc": "workspace:*"
+    "@voxkit/webrtc": "workspace:*",
+    "@voxkit/microphone": "workspace:*"
   },
   "devDependencies": {
     "vite": "8.4.6"
