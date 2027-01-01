@@ -2,6 +2,12 @@
 
 [Automatic release history and package versions](https://github.com/0x0arash/voxkit/releases)
 
+## 1.1.0 — unreleased
+
+- Added `@voxkit/microphone` for shared input streams, permission checks and live device switching.
+- Added pause, resume, toggle, cancel, hold-to-talk and session deadlines. Custom adapters can report speech boundaries and support pause. Exhaustive status checks should handle `paused`.
+- Added typed error codes, React controls, session replay steps and a playground with live input selection and silence limits.
+
 ## 1.0.1
 
 - All 13 package READMEs now link to the [live playground](https://voxkit-playground.pages.dev), documentation and package-specific API reference. Each package homepage opens its guide.

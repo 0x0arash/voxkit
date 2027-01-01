@@ -1,5 +1,11 @@
 # @voxkit/core
 
+## 1.1.0
+
+### Minor Changes
+
+- Add session limits, cancellation, pause, resume, toggle, typed errors and push-to-talk.
+
 ## 1.0.1
 
 ### Patch Changes

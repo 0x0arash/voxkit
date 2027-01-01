@@ -1,5 +1,17 @@
 # @voxkit/testing
 
+## 1.1.0
+
+### Minor Changes
+
+- Replay pause, resume and cancellation against the real session lifecycle.
+
+### Patch Changes
+
+- Updated dependencies
+  - @voxkit/core@1.1.0
+  - @voxkit/activity@1.1.0
+
 ## 1.0.1
 
 ### Patch Changes

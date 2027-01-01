@@ -1,5 +1,16 @@
 # @voxkit/activity
 
+## 1.1.0
+
+### Minor Changes
+
+- Align workspace dependencies with the new voice session controls.
+
+### Patch Changes
+
+- Updated dependencies
+  - @voxkit/core@1.1.0
+
 ## 1.0.1
 
 ### Patch Changes

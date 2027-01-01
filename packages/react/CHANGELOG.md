@@ -1,5 +1,23 @@
 # @voxkit/react
 
+## 1.1.0
+
+### Minor Changes
+
+- Expose microphone, permission, session control and hold-to-talk hooks.
+
+### Patch Changes
+
+- Updated dependencies
+  - @voxkit/core@1.1.0
+  - @voxkit/microphone@1.1.0
+  - @voxkit/activity@1.1.0
+  - @voxkit/captions@1.1.0
+  - @voxkit/commands@1.1.0
+  - @voxkit/forms@1.1.0
+  - @voxkit/input@1.1.0
+  - @voxkit/search@1.1.0
+
 ## 1.0.1
 
 ### Patch Changes
