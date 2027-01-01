@@ -6,6 +6,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      create_pages:
+        description: Create missing Cloudflare Pages projects before deploying
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -22,10 +27,13 @@ jobs:
     name: Verify all workspaces
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      apps: ${{ steps.sites.outputs.apps }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
@@ -39,6 +47,31 @@ jobs:
         run: bun run release:check
       - name: Exercise WebRTC with generated audio
         run: bun run test:activity
+      - name: Verify production playground
+        run: bun run test:forms
+        env:
+          VOXKIT_PREVIEW: '1'
+      - name: Select and validate static sites
+        id: sites
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node scripts/pages.mjs
+      - name: Save docs site
+        if: contains(fromJSON(steps.sites.outputs.apps), 'docs')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pages-docs
+          path: apps/docs/out
+          if-no-files-found: error
+          retention-days: 3
+      - name: Save playground site
+        if: contains(fromJSON(steps.sites.outputs.apps), 'playground')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pages-playground
+          path: apps/playground/dist
+          if-no-files-found: error
+          retention-days: 3
       - name: Verify release checksums
         working-directory: artifacts
         run: sha256sum --check --strict SHA256SUMS
@@ -83,3 +116,72 @@ jobs:
           subject-path: artifacts/*.tgz
           create-storage-record: false
           push-to-registry: false
+
+  pages:
+    name: Cloudflare Pages (${{ matrix.app }})
+    needs: verify
+    if: >-
+      github.repository == '0x0arash/voxkit' &&
+      vars.CLOUDFLARE_ACCOUNT_ID != '' &&
+      needs.verify.outputs.apps != '[]' &&
+      ((github.event_name != 'pull_request' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'))
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.verify.outputs.apps) }}
+    concurrency:
+      group: pages-${{ matrix.app }}-${{ github.event.number || 'production' }}
+      cancel-in-progress: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      PROJECT: ${{ matrix.app == 'docs' && (vars.PAGES_DOCS_PROJECT || 'voxkit-docs') || (vars.PAGES_PLAYGROUND_PROJECT || 'voxkit-playground') }}
+      BRANCH: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'main' }}
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Install pinned Wrangler outside the site
+        run: npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund wrangler@4.177.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pages-${{ matrix.app }}
+          path: site
+      - name: Check Direct Upload project and deploy static files
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CREATE: ${{ github.event_name == 'workflow_dispatch' && inputs.create_pages }}
+          DOCS: ${{ vars.PAGES_DOCS_PROJECT || 'voxkit-docs' }}
+          PLAYGROUND: ${{ vars.PAGES_PLAYGROUND_PROJECT || 'voxkit-playground' }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          [[ "$DOCS" != "$PLAYGROUND" && "$PROJECT" =~ ^[a-z0-9-]+$ ]]
+          [[ -f site/index.html && ! -e site/_worker.js && ! -e site/functions ]]
+          node --input-type=module <<'JS'
+          import { appendFileSync } from 'node:fs'
+          const { CLOUDFLARE_ACCOUNT_ID: id, CLOUDFLARE_API_TOKEN: token, PROJECT, CREATE } = process.env
+          if (!token || !/^[a-f0-9]{32}$/.test(id)) throw Error('Check Cloudflare credentials')
+          const api = 'https://api.cloudflare.com/client/v4/accounts/' + id + '/pages/projects'
+          const headers = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }
+          let response = await fetch(api + '/' + PROJECT, { headers })
+          if (response.status === 404 && CREATE === 'true') {
+            response = await fetch(api, {
+              method: 'POST', headers, body: JSON.stringify({ name: PROJECT, production_branch: 'main' })
+            })
+          }
+          const { result, errors } = await response.json()
+          if (!response.ok) throw Error('Pages project ' + PROJECT + ': ' + JSON.stringify(errors))
+          if (result.source?.type || result.production_branch !== 'main' || result.name !== PROJECT)
+            throw Error('Expected a Direct Upload project on main')
+          appendFileSync(process.env.GITHUB_ENV, 'DOMAIN=' + result.subdomain + '\n')
+          JS
+          "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" pages deploy site \
+            --project-name "$PROJECT" --branch "$BRANCH" --commit-hash "$GITHUB_SHA"
+          if [[ "$BRANCH" != main ]]; then DOMAIN="$BRANCH.$DOMAIN"; fi
+          echo "[$PROJECT](https://$DOMAIN)" >> "$GITHUB_STEP_SUMMARY"
