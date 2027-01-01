@@ -138,7 +138,11 @@ function Playground() {
   const [language, setLanguage] = useState<Language>('en')
   const { client, activity } = useMemo(() => createCapture(language), [language])
   return <main>
-    <header><div><b>◖ıı◗</b> voxkit <small>v1.0</small></div><span>On-device recognition</span></header>
+    <header>
+      <div><b>◖ıı◗</b> voxkit <small>v1.0</small></div>
+      <span>On-device recognition</span>
+      <a href="https://voxkit-docs.pages.dev/docs" target="_blank" rel="noopener noreferrer">Docs ↗</a>
+    </header>
     <h1>Speech playground</h1>
     <p>Try TinyASR in your browser. Audio stays on this device.</p>
     <VoiceProvider client={client}><Workspace activity={activity} language={language} change={setLanguage} /></VoiceProvider>

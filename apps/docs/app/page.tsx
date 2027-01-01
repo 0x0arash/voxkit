@@ -12,6 +12,7 @@ export default function Home() {
   return <div className="vk"><main>
     <header><Link className="logo" href="/"><AudioLines size={34}/>Voxkit</Link>
       <nav><Link href="/docs">Docs</Link><Link href="/docs/reference">API</Link>
+      <a href="https://voxkit-playground.pages.dev">Playground ↗</a>
       <a href="https://github.com/0x0arash/voxkit">GitHub ↗</a></nav>
     </header>
     <div className="hero">

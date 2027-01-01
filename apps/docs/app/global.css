@@ -36,3 +36,4 @@
 .vk .features p{font-size:15px}
 @media(max-width:850px){.vk .hero{grid-template-columns:1fr;gap:40px}.vk .features{grid-template-columns:1fr 1fr}.vk figure{max-width:560px}.vk header .logo{font-size:21px}}
 @media(max-width:480px){.vk .features{grid-template-columns:1fr}.vk .features a{padding:16px 0}.vk nav{font-size:12px}.vk pre{padding:10px}}
+@media(max-width:440px){.vk header{flex-direction:column;align-items:flex-start;gap:16px;padding:18px 0}.vk nav{width:100%}}

@@ -49,3 +49,6 @@ textarea{flex:1;width:100%;resize:vertical;min-height:190px;padding:16px 0;line-
 .phrase{display:inline-block;margin:6px}
 .toggle{margin:12px 0;padding-left:0;background:transparent}
 @media(max-width:740px){.workspace{grid-template-columns:1fr}.meter{height:68px}header span{font-size:11px}nav button{font-size:13px}.capture{padding:18px}.transcript button{padding:7px}.row{flex-wrap:wrap}}
+header span{margin-left:auto}
+header a{color:#153b35;font-weight:600;margin-left:20px;text-underline-offset:4px}
+@media(max-width:480px){header span{display:none}}
