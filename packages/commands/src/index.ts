@@ -57,9 +57,9 @@ export function createCommandMatcher<const P extends string>(commands: Commands<
   }
 }
 
-export function createVoiceCommands<const P extends string>(client: Voice, commands: Commands<P>): Interaction {
+export function createVoiceCommands<const P extends string>(client: Voice, commands: Commands<P>, onMatch?: (pattern: P | undefined) => void): Interaction {
   const match = createCommandMatcher(commands)
   return interaction(client, () => ({
-    update(_, delta) { if (delta) match(delta) },
+    update(_, delta) { if (delta) { const pattern = match(delta); onMatch?.(pattern) } },
   }))
 }

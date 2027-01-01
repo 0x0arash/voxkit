@@ -82,17 +82,18 @@ export function useVoiceInput(options: VoiceInputOptions) {
   }), [client, latest]))
 }
 
-export function useVoiceCommands<const P extends string>(commands: Commands<P>) {
+export function useVoiceCommands<const P extends string>(commands: Commands<P>, onMatch?: (pattern: P | undefined) => void) {
   const client = useVoiceClient()
   const latest = useLatest(commands)
+  const report = useLatest(onMatch)
   const keys = JSON.stringify(Object.keys(commands))
   return useControl(useMemo(() => {
     const handlers = Object.create(null) as Commands<P>
     for (const key of JSON.parse(keys) as P[]) {
       handlers[key] = (params: CommandParams<P>) => latest.current[key]?.(params)
     }
-    return createVoiceCommands(client, handlers)
-  }, [client, keys, latest]))
+    return createVoiceCommands(client, handlers, key => report.current?.(key))
+  }, [client, keys, latest, report]))
 }
 
 export function useVoiceSearch(options: VoiceSearchOptions) {
