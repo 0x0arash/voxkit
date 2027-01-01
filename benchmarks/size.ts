@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib'
 
 const budgets = {
-  voxkit: 5120, core: 1400, react: 3400, tinyasr: 1100, input: 1000,
+  voxkit: 5120, core: 1400, react: 3900, forms: 1550, 'react-hook-form': 500, tinyasr: 1100, input: 1000,
   commands: 1200, search: 850, captions: 1400, activity: 1050, webrtc: 1500,
 }
 for (const [name, budget] of Object.entries(budgets)) {
@@ -22,6 +22,19 @@ const consumer = await Bun.build({
   target: 'browser', minify: true,
 })
 const code = await consumer.outputs[0]?.text()
-if (!consumer.success || !code || /Invalid parameter|AbortController|tinyasr-web|createContext|WEBVTT|voxkit-frames|minSpeechMs/.test(code))
+if (!consumer.success || !code || /Invalid parameter|AbortController|tinyasr-web|createContext|WEBVTT|voxkit-frames|minSpeechMs|autoAdvance/.test(code))
   throw new Error('Pure input helper pulled in unrelated modules')
 console.log('insertSpeech alone', gzipSync(code).length, 'bytes gzip')
+
+for (const name of ['voice', 'forms']) {
+  const bundle = await Bun.build({
+    entrypoints: ['./benchmarks/' + name + '.ts'], target: 'browser', external: ['react'], minify: true,
+  })
+  const js = await bundle.outputs[0]?.text()
+  if (!js || !bundle.success || /tinyasr-web|voxkit-frames|WEBVTT|minSpeechMs|Invalid parameter|setSelectionRange/.test(js))
+    throw new Error('Unexpected dependency in ' + name)
+  if (name === 'voice' && /autoAdvance/.test(js)) throw new Error('Basic hook bundled forms')
+  const size = gzipSync(js).length
+  console.log('React consumer', name, size, 'bytes gzip excluding React')
+  if (size > (name === 'voice' ? 600 : 2300)) throw new Error('Consumer budget exceeded')
+}
