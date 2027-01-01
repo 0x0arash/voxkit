@@ -29,4 +29,4 @@ The runtime loads dynamically. By default the browser fetches model assets from 
 
 
 
-Pass `instant: true` to `tinyasr` for the English Spark model while the full pack downloads. Default is false. On this Windows setup direct browser requests for spark-en.tzf.bin returned HTTP 204 despite the local server serving the complete file to Node. `bun run test:spark` verifies playback through the real engine with Playwright forwarding that file. No request interception is included in the library. Use the default full model if your browser also receives empty responses.
+Pass `instant: true` to `tinyasr` for the English Spark model while the full pack downloads. Default is false. If the browser receives an empty response for the Spark model, leave `instant` disabled to use the full model.
