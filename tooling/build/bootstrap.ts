@@ -90,13 +90,18 @@ export async function bootstrap(packages: Candidate[], ops: Operations, apply: b
     if (!pkg.publish) continue
     ops.log('Publishing ' + pkg.name + '@' + version + ' under next')
     ops.run(['publish', pkg.path, '--access=public', '--tag=next', '--ignore-scripts', '--provenance=false'])
+  }
+  // npm can return a temporary stage placeholder while processing an accepted upload.
+  for (const pkg of plan) {
+    if (!pkg.publish) continue
+    ops.log('Verifying ' + pkg.name)
     let published = await ops.metadata(pkg.name)
-    for (const delay of [1000, 2000, 4000, 8000]) {
-      if (published) break
-      await Bun.sleep(delay)
+    for (let attempt = 0; attempt < 60; attempt++) {
+      if (published && Object.keys(published.versions).some(key => key !== '0.0.0-stage')) break
+      await Bun.sleep(5000)
       published = await ops.metadata(pkg.name)
     }
-    assert(published, pkg.name + ': waiting for registry visibility. Rerun after propagation.')
+    assert(published?.versions[version], pkg.name + ': waiting for registry visibility. Rerun after propagation.')
     checkExisting(pkg, published)
   }
   for (const pkg of plan) {

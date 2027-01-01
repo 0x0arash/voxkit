@@ -32,7 +32,7 @@ const missing = []
 const report = ['## Release preflight', '', '| Package | Version | Decision |', '|---|---|---|']
 for (const pkg of packages) {
   let action
-  for (const delay of final ? [0, 2000, 5000, 10000, 20000] : [0]) {
+  for (const delay of final ? [0, 2000, 5000, ...Array(30).fill(10000)] : [0]) {
     if (delay) await new Promise(resolve => setTimeout(resolve, delay))
     const response = await fetch('https://registry.npmjs.org/' + pkg.name.replace('/', '%2F'),
       { signal: AbortSignal.timeout(15000) })

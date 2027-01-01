@@ -69,7 +69,7 @@ Run `bun run bootstrap:npm` with Bun and npm 11.20 or newer. This rebuilds and c
 
 Only when ready to go public, run `bun run bootstrap:npm --apply` in an interactive terminal as npm owner arashgh. Complete npm MFA prompts. The script publishes 1.0.0-rc.0 under next without provenance, verifies each registry integrity and then configures direct publish access for 0x0arash/voxkit, release.yml, environment npm. It never grants dist-tag management or uses a CI token. Run the stable workflow within two days or unused trust may expire.
 
-After interruption rerun from the same checkout. Matching candidates and publishers are skipped. Unexpected contents or grants require investigation. If npm requires MFA for reads, a local trust receipt may be used for 48 hours. Otherwise inspect the interactive npm listing and confirm only an empty list or an exact match. Verify the resulting records on npm. No stable versions or GitHub releases are created by this command.
+If npm reports processing, wait for accepted uploads to appear before retrying. A temporary 0.0.0-stage placeholder may be visible for several minutes. After interruption rerun from the same checkout. Matching candidates and publishers are skipped. Unexpected contents or grants require investigation. If npm requires MFA for reads, a local trust receipt may be used for 48 hours. Otherwise inspect the interactive npm listing and confirm only an empty list or an exact match. Verify the resulting records on npm. No stable versions or GitHub releases are created by this command.
 
 ### 4. Check and release manually
 

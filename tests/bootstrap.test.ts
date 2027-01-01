@@ -10,6 +10,7 @@ test('preview, interrupted trust setup and safe resume', async () => {
   const calls: string[][] = []
   const ops: Parameters<typeof bootstrap>[1] = {
     async metadata(name) {
+      if (calls.length && calls.length <= 13) expect(published.size).toBe(13)
       const integrity = published.get(name)
       return integrity ? { name, versions: { [version]: { dist: { integrity } } }, 'dist-tags': { next: version } } : null
     },
