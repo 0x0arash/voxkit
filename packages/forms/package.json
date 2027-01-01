@@ -1,10 +1,13 @@
 {
   "name": "@voxkit/forms",
-  "version": "0.5.0",
+  "version": "1.0.0",
   "type": "module",
   "sideEffects": false,
   "files": [
-    "dist"
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "README.md",
+    "LICENSE"
   ],
   "types": "./dist/index.d.ts",
   "exports": {
@@ -21,5 +24,24 @@
   },
   "scripts": {
     "build": "tsc -b"
-  }
+  },
+  "description": "Typed voice forms with field navigation and cancellable validation",
+  "license": "MIT",
+  "author": "0x0arash and Voxkit contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0x0arash/voxkit.git",
+    "directory": "packages/forms"
+  },
+  "bugs": {
+    "url": "https://github.com/0x0arash/voxkit/issues"
+  },
+  "homepage": "https://github.com/0x0arash/voxkit#readme",
+  "keywords": [
+    "voxkit",
+    "speech-recognition",
+    "typescript",
+    "voice",
+    "forms"
+  ]
 }

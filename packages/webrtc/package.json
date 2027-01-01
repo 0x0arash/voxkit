@@ -1,10 +1,13 @@
 {
   "name": "@voxkit/webrtc",
-  "version": "0.5.0",
+  "version": "1.0.0",
   "type": "module",
   "sideEffects": false,
   "files": [
-    "dist"
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "README.md",
+    "LICENSE"
   ],
   "types": "./dist/index.d.ts",
   "exports": {
@@ -30,5 +33,24 @@
   },
   "scripts": {
     "build": "tsc -b"
-  }
+  },
+  "description": "WebRTC voice activity detection for browser streams and PCM frames",
+  "license": "MIT",
+  "author": "0x0arash and Voxkit contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0x0arash/voxkit.git",
+    "directory": "packages/webrtc"
+  },
+  "bugs": {
+    "url": "https://github.com/0x0arash/voxkit/issues"
+  },
+  "homepage": "https://github.com/0x0arash/voxkit#readme",
+  "keywords": [
+    "voxkit",
+    "speech-recognition",
+    "typescript",
+    "voice",
+    "webrtc"
+  ]
 }

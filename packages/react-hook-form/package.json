@@ -1,10 +1,13 @@
 {
   "name": "@voxkit/react-hook-form",
-  "version": "0.5.0",
+  "version": "1.0.0",
   "type": "module",
   "sideEffects": false,
   "files": [
-    "dist"
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "README.md",
+    "LICENSE"
   ],
   "types": "./dist/index.d.ts",
   "exports": {
@@ -29,5 +32,24 @@
     "react-hook-form": {
       "optional": true
     }
-  }
+  },
+  "description": "React Hook Form adapter for typed spoken field updates and validation",
+  "license": "MIT",
+  "author": "0x0arash and Voxkit contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0x0arash/voxkit.git",
+    "directory": "packages/react-hook-form"
+  },
+  "bugs": {
+    "url": "https://github.com/0x0arash/voxkit/issues"
+  },
+  "homepage": "https://github.com/0x0arash/voxkit#readme",
+  "keywords": [
+    "voxkit",
+    "speech-recognition",
+    "typescript",
+    "voice",
+    "react-hook-form"
+  ]
 }
