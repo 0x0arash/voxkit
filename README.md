@@ -1,6 +1,6 @@
 # Voxkit
 
-Framework-independent speech recognition sessions with optional React and TinyASR adapters. Local development preview of v0.5.0.
+Framework-independent speech recognition sessions with optional React and TinyASR adapters. Version 1.0.0 is staged locally for npm.
 
 | Entry | Purpose | Peer dependencies |
 | --- | --- | --- |
@@ -16,6 +16,12 @@ Framework-independent speech recognition sessions with optional React and TinyAS
 | `voxkit/devtools` | Inspector store and browser panel | None |
 | `voxkit/devtools/react` | React DevTools panel | React 18+ |
 
+## Documentation and release checks
+
+Run `bun install --frozen-lockfile` and `bun run docs` to browse the Fumadocs site. Use `bun run build:docs` and `bun run start:docs` for a production preview. The site includes [setup](apps/docs/content/docs/index.mdx), [API signatures](apps/docs/content/docs/reference.mdx) and [performance measurements](apps/docs/content/docs/performance.mdx).
+
+Run `bun run bench` for a JSON runtime report, `bun run api:check` to detect public declaration changes and `bun run release:check` for the complete local verification. See the [release checklist](RELEASE.md), [changelog](CHANGELOG.md) and [MIT license](LICENSE).
+
 ## Try the local package
 
 Run `bun install --frozen-lockfile` and `bun run playground` for the live microphone playground. For Vite development add `optimizeDeps: { exclude: ['tinyasr-web'] }` to preserve worker and WASM asset URLs. Use localhost or HTTPS.
@@ -24,21 +30,21 @@ Run `bun install --frozen-lockfile` and `bun run playground` for the live microp
 
 Choose Dictation, Voice form or Commands. Start listening downloads the selected TinyASR model if needed and requests microphone permission. A single stream feeds recognition and WebRTC activity detection. Stop listening releases the tracks and flushes captions. Download VTT or SRT for the current session. Dictation notes persist across sessions until cleared. Choose English for the sample command and form phrases. The optional DevTools panel starts collecting events when opened.
 
-Use createVoiceMock and createActivityMock in tests. Connect createVoiceInspector to any real or test client for timed, bounded diagnostics. [Testing and DevTools guide](apps/docs/testing.md).
+Use createVoiceMock and createActivityMock in tests. Connect createVoiceInspector to any real or test client for timed, bounded diagnostics. [Testing and DevTools guide](apps/docs/content/docs/testing.mdx).
 
 ## Bun workspaces
 
 The private root orchestrates builds. The public umbrella package lives in packages/voxkit. Each feature also has a direct scoped entry, for example @voxkit/commands, @voxkit/react and @voxkit/forms. The session engine lives in @voxkit/core. Framework and browser adapters depend on their host libraries through optional peers. The umbrella preserves all v0.3 import paths.
 
 - packages/ contains 14 independently buildable ESM workspaces with declarations and explicit dependency references.
-- apps/docs/ contains the [form guide](apps/docs/forms.md). apps/playground/ runs the [React example](examples/react-vite/Profile.tsx).
+- apps/docs/ contains the [form guide](apps/docs/content/docs/forms.mdx). apps/playground/ runs the [React example](examples/react-vite/Profile.tsx).
 - tooling/typescript/ holds strict shared settings. tooling/build/ packs and tests the artifacts. benchmarks/ checks package and consumer bundles.
 - Run `bun run test:packages` to create all tarballs under artifacts/ and verify them in a temporary consumer. Before public release, merge the map in artifacts/local-dependencies.json into both dependencies and overrides in a separate local Bun app, then run bun install there. The generated paths refer to this checkout. The umbrella tarball alone requires the other packages.
 - Run `bun run changeset` to describe a future release. Nothing is published automatically.
 
 ## Voice forms in v0.4
 
-Use createVoiceForm from voxkit/forms for any form store. React applications can combine useVoiceForm from voxkit/react and reactHookForm from voxkit/react-hook-form. Field paths and parser outputs are checked against the host types. Validation runs before auto-advance and submission requires explicit confirmation. [Read the API guide](apps/docs/forms.md).
+Use createVoiceForm from voxkit/forms for any form store. React applications can combine useVoiceForm from voxkit/react and reactHookForm from voxkit/react-hook-form. Field paths and parser outputs are checked against the host types. Validation runs before auto-advance and submission requires explicit confirmation. [Read the API guide](apps/docs/content/docs/forms.mdx).
 
 ## Framework-independent usage
 

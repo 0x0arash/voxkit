@@ -1,8 +1,9 @@
+import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, mkdirSync, symlinkSync, realpathSync } from 'node:fs'
 import { mkdtempSync, writeFileSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { resolve } from 'node:path'
+import { resolve, basename } from 'node:path'
 
 const cwd = mkdtempSync(resolve(tmpdir(), 'voxkit-consumer-'))
 const entries: Record<string, string> = {}
@@ -50,6 +51,7 @@ for (const cmd of [[process.execPath, 'install', '--offline'], ['node', 'check.m
 }
 console.log('Verified', Object.keys(entries).length, 'local packages in', cwd)
 
+const hashes: string[] = []
 const imports: string[] = []
 for (const [name, spec] of Object.entries(entries)) {
   const dir = resolve(cwd, 'node_modules', name)
@@ -70,6 +72,9 @@ for (const [name, spec] of Object.entries(entries)) {
   const check = Bun.spawnSync(['npm', 'pack', '--dry-run', '--offline', '--ignore-scripts', '--json', spec.slice(5)])
   assert.equal(check.exitCode, 0, check.stderr.toString())
   const [report] = JSON.parse(check.stdout.toString())
+  const bytes = readFileSync(spec.slice(5))
+  assert.equal(report.integrity, 'sha512-' + createHash('sha512').update(bytes).digest('base64'))
+  hashes.push(createHash('sha256').update(bytes).digest('hex') + '  ' + basename(spec.slice(5)))
   assert.equal(report.name, name)
   assert.equal(report.version, pkg.version)
   for (const {path} of report.files) assert(/^(LICENSE|README\.md|package\.json|dist\/[\w-]+\.(js|d\.ts))$/.test(path), path)
@@ -85,4 +90,5 @@ for (const peer of ['@types/react', 'react', 'react-hook-form', 'tinyasr-web', '
 writeFileSync(resolve(cwd, 'consumer.ts'), imports.map((id, i) => "export * as api" + i + " from '" + id + "'").join('\n'))
 const check = Bun.spawnSync(['node', resolve('node_modules/typescript/bin/tsc'), '--strict', '--target', 'es2022', '--module', 'nodenext', '--noEmit', 'consumer.ts'], { cwd })
 assert.equal(check.exitCode, 0, check.stdout.toString() + check.stderr.toString())
+writeFileSync('artifacts/SHA256SUMS', hashes.sort().join('\n') + '\n')
 console.log('npm pack dry runs passed. Strict consumer compiled', imports.length, 'entry points.')
