@@ -1,9 +1,14 @@
-import { createVoice, type Session } from '@voxkit/core'
+import { createVoice, type SessionOptions, type VoiceAdapter } from '@voxkit/core'
 import { createVoiceActivity } from '@voxkit/activity'
+import { createMicrophone, withMicrophone } from '@voxkit/microphone'
 import { tinyasr, type Language } from '@voxkit/tinyasr'
 import { webRTCActivity } from '@voxkit/webrtc'
 
 export function createCapture(language: Language) {
+  const microphone = createMicrophone({
+    echoCancellation: true, noiseSuppression: true, autoGainControl: true,
+  })
+  const settings: SessionOptions = { startupTimeout: 120000 }
   let stream: MediaStream | undefined
   const activity = createVoiceActivity({
     open(events) {
@@ -11,40 +16,52 @@ export function createCapture(language: Language) {
       return webRTCActivity({ stream }).open(events)
     },
   })
-  async function release() {
-    stream?.getTracks().forEach(track => track.stop())
-    stream = undefined
-    await activity.stop().catch(() => {})
-  }
-  const client = createVoice({
-    ...tinyasr({ language }),
-    async open(events): Promise<Session> {
+  const engine = tinyasr({ language })
+  const capture = withMicrophone(microphone, {
+    ...engine,
+    async open(events) {
+      const session = await engine.open(events)
+      let speaking = false
+      const off = activity.subscribe(() => {
+        const next = activity.getSnapshot().speaking
+        if (next === speaking) return
+        speaking = next
+        events.activity?.(next)
+      })
+      return {
+        async start() {
+          await session.start()
+          if (!events.signal.aborted) {
+            stream = events.stream
+            void activity.start().catch(() => {})
+          }
+        },
+        async stop() {
+          off()
+          try { await session.stop() } finally {
+            if (stream === events.stream) {
+              stream = undefined
+              await activity.stop().catch(() => {})
+            }
+          }
+        },
+      }
+    },
+  })
+  const adapter: VoiceAdapter = {
+    ...capture,
+    async open(events) {
       const { signal } = events
-      if (!navigator.mediaDevices?.getUserMedia)
-        throw Error('Microphone access requires localhost or HTTPS.')
       signal.addEventListener('abort', client.model.cancel, { once: true })
       try {
         if (!await client.model.download()) throw Error('Download cancelled')
         signal.throwIfAborted()
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-        signal.throwIfAborted()
-        const mic = await tinyasr({ language, stream }).open(events)
-        return {
-          async start() {
-            await mic.start()
-            if (!signal.aborted) void activity.start().catch(() => {})
-          },
-          async stop() {
-            try { await mic.stop() } finally { await release() }
-          },
-        }
-      } catch (error) {
-        await release()
-        throw error
+        return capture.open(events)
       } finally {
         signal.removeEventListener('abort', client.model.cancel)
       }
     },
-  })
-  return { client, activity }
+  }
+  const client = createVoice(adapter, { session: settings })
+  return { client, activity, microphone, settings }
 }

@@ -52,3 +52,12 @@ textarea{flex:1;width:100%;resize:vertical;min-height:190px;padding:16px 0;line-
 header span{margin-left:auto}
 header a{color:#153b35;font-weight:600;margin-left:20px;text-underline-offset:4px}
 @media(max-width:480px){header span{display:none}}
+
+.limits{margin:16px 0 0;font-size:14px}
+.limits summary{cursor:pointer;color:#d1ebdc}
+.limits[open]{border-bottom:1px solid #497066;padding-bottom:16px}
+.talk{display:flex;gap:8px;flex-wrap:wrap}
+.talk button{flex:1 1 auto;color:white;background:#27564d;border:1px solid #497066}
+.talk .hold{touch-action:none;user-select:none;-webkit-user-select:none}
+.talk .hold:active,.paused:before{background:#deb65e;color:#153b35}
+.capture select{min-width:0;max-width:100%}

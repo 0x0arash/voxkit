@@ -7,7 +7,7 @@ import { textField } from '@voxkit/input'
 import { type VoiceActivity } from '@voxkit/activity'
 import { languages, type Language } from '@voxkit/tinyasr'
 import { VoiceProvider, useLiveCaptions, useVoice, useVoiceActivity, useVoiceClient,
-  useVoiceCommands, useVoiceInput, useVoiceModel } from '@voxkit/react'
+  useMicrophone, usePushToTalk, useVoiceCommands, useVoiceInput, useVoiceModel } from '@voxkit/react'
 import { createCapture } from './capture.js'
 import './style.css'
 
@@ -52,12 +52,37 @@ function Meter({ activity }: { activity: VoiceActivity }) {
 
 type Control = { active: boolean, start(): Promise<void>, stop(): Promise<void> }
 
-function Workspace({ activity, language, change }: {
+function TalkButtons({ control, reset }: { control: Control; reset(): void }) {
+  const client = useVoiceClient()
+  const status = useVoice(state => state.status)
+  const { bind } = usePushToTalk(control)
+  const starting = status === 'starting'
+  const recording = status === 'listening' || status === 'paused'
+  return <>
+    <button className="record" type="button" disabled={status === 'stopping'} onClick={() => {
+      reset()
+      void (starting ? client.cancel() : control.active ? control.stop() : control.start()).catch(console.error)
+    }}>
+      <span className={starting || recording ? 'square' : 'circle'} />
+      {status === 'stopping' ? 'Stopping…' : starting ? 'Cancel' : recording ? 'Stop listening' : 'Start listening'}
+    </button>
+    <div className="talk">
+      <button type="button" className="hold" disabled={status === 'stopping'} {...bind}>Hold to talk</button>
+      {recording && <button type="button" onClick={() => {
+        void (status === 'paused' ? client.resume() : client.pause()).catch(console.error)
+      }}>{status === 'paused' ? 'Resume listening' : 'Pause listening'}</button>}
+    </div>
+  </>
+}
+
+function Workspace({ activity, language, change, settings }: {
+  settings: ReturnType<typeof createCapture>["settings"]
   activity: VoiceActivity, language: Language, change: (value: Language) => void
 }) {
   const client = useVoiceClient()
   const { status, error } = useVoice()
   const model = useVoiceModel()
+  const mic = useMicrophone()
   const [mode, setMode] = useState<typeof modes[number]>('Dictation')
   const [notes, setNotes] = useState('')
   const [color, setColor] = useState('Mint')
@@ -87,17 +112,48 @@ function Workspace({ activity, language, change }: {
           {languages.map(l => <option value={l} key={l}>{label(l)} · {l}</option>)}
         </select>
       </label>
+      <label>Input device
+        <select value={mic.selected} disabled={status === 'starting' || status === 'stopping'}
+          onChange={event => void mic.select(event.target.value).catch(console.error)}>
+          <option value="">System default</option>
+          {mic.devices.filter(device => device.deviceId && device.deviceId !== 'default').map((device, i) =>
+            <option key={device.deviceId} value={device.deviceId}>{device.label || 'Microphone ' + (i + 1)}</option>)}
+        </select>
+      </label>
+      <details key={language} className="limits">
+        <summary>Session settings</summary>
+        <p>Microphone permission · {mic.permission}</p>
+        <label>Listening mode
+          <select disabled={busy} defaultValue="continuous" onChange={event => {
+            settings.continuous = event.target.value === 'continuous'
+          }}>
+            <option value="continuous">Continuous</option>
+            <option value="once">One utterance</option>
+          </select>
+        </label>
+        <label>Stop after silence
+          <select disabled={busy} defaultValue="0" onChange={event => {
+            settings.autoStopAfterSilence = Number(event.target.value)
+          }}>
+            <option value="0">Off</option>
+            {[2, 5, 10].map(n => <option key={n} value={n * 1000}>{n} seconds</option>)}
+          </select>
+        </label>
+        <label>Maximum duration
+          <select disabled={busy} defaultValue="0" onChange={event => {
+            settings.maxDuration = Number(event.target.value)
+          }}>
+            <option value="0">No limit</option>
+            {[1, 5, 15].map(n => <option key={n} value={n * 60000}>{n} min</option>)}
+          </select>
+        </label>
+      </details>
       <Meter activity={activity} />
-      <button className="record" disabled={status === 'stopping'} onClick={() => {
-        setMatch(undefined)
-        void (control.active ? control.stop() : control.start()).catch(console.error)
-      }}>
-        <span className={busy ? 'square' : 'circle'} />
-        {status === 'starting' ? 'Cancel' : busy ? 'Stop listening' : 'Start listening'}
-      </button>
+      <TalkButtons control={control} reset={() => setMatch(undefined)} />
       {downloading ? <div className="progress"><progress value={model.progress} max={1} /> {Math.round(model.progress*100)}%</div> :
         <p>{model.status === 'cached' ? 'Model ready on this device.' : 'First use downloads a language model (about 30–38 MiB). Allow microphone access when prompted.'}</p>}
-      {error && <p role="alert">{error.name === 'NotAllowedError' ? 'Allow microphone access in your browser settings, then retry.' : error.message}</p>}
+      {mic.error && !error && <p role="alert">{mic.error.message}</p>}
+      {error && <p role="alert">{error.code === 'permission-denied' ? 'Allow microphone access in your browser settings, then retry.' : error.message}</p>}
     </section>
   }
   return <>
@@ -136,16 +192,16 @@ function Workspace({ activity, language, change }: {
 
 function Playground() {
   const [language, setLanguage] = useState<Language>('en')
-  const { client, activity } = useMemo(() => createCapture(language), [language])
+  const { client, activity, microphone, settings } = useMemo(() => createCapture(language), [language])
   return <main>
     <header>
-      <div><b>◖ıı◗</b> voxkit <small>v1.0</small></div>
+      <div><b>◖ıı◗</b> voxkit <small>v1.1</small></div>
       <span>On-device recognition</span>
       <a href="https://voxkit-docs.pages.dev/docs" target="_blank" rel="noopener noreferrer">Docs ↗</a>
     </header>
     <h1>Speech playground</h1>
     <p>Try TinyASR in your browser. Audio stays on this device.</p>
-    <VoiceProvider client={client}><Workspace activity={activity} language={language} change={setLanguage} /></VoiceProvider>
+    <VoiceProvider client={client} microphone={microphone}><Workspace settings={settings} activity={activity} language={language} change={setLanguage} /></VoiceProvider>
   </main>
 }
 createRoot(document.getElementById('root')!).render(<Playground />)
