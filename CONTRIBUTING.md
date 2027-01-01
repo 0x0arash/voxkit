@@ -2,6 +2,8 @@
 
 Install dependencies with `bun install --frozen-lockfile` and build the workspaces with `bun run build`. Run `bun run playground` for the microphone demo or `bun run docs` for the documentation site.
 
+[Deploy the docs and playground to Cloudflare Pages](DEPLOYMENT.md)
+
 ## Playground
 
 Choose Dictation, Voice form or Commands. Start listening downloads the selected TinyASR model if needed and requests microphone permission. A single stream feeds recognition and WebRTC activity detection. Stop listening releases the tracks and flushes captions. Download VTT or SRT for the current session. Dictation notes persist across sessions until cleared. Choose English for the sample command and form phrases. The optional DevTools panel starts collecting events when opened.
