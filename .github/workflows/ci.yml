@@ -183,5 +183,7 @@ jobs:
           JS
           "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" pages deploy site \
             --project-name "$PROJECT" --branch "$BRANCH" --commit-hash "$GITHUB_SHA"
+      - name: Report deployed address
+        run: |
           if [[ "$BRANCH" != main ]]; then DOMAIN="$BRANCH.$DOMAIN"; fi
           echo "[$PROJECT](https://$DOMAIN)" >> "$GITHUB_STEP_SUMMARY"
