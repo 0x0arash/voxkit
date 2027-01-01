@@ -1,0 +1,3 @@
+// Generated from tinyasr-web 0.5.2. Parity is checked in tests.
+export const languages = ["af","am","ar","ar-DZ","ar-EG","ar-Gulf","ar-IQ","ar-LY","ar-Levantine","ar-MA","ar-MR","ar-SD","ar-TN","ar-YE","as","az","ba","be","bg","bn","bs","cs","da","de","el","en","es","et","fa","fi","fr","gu","he","hi","hi-Deva","hr","hu","hy","id","is","it","ja","ja-Hira","ja-Kana","ka","kk","km","kn","ko","ku-Kurmanji","ku-Sorani","ky","lo","lt","lv","mk","ml","mn","mr","mr-Deva","ms","my","nl","no-Bokmål","no-Nynorsk","or","pa","pl","pt","ro","ru","si","sk","sl","sq","sr","sr_latn","sv","ta","te","tg","th","tk","tr","tt","uk","ur","uz-Cyrl","uz-Latin-Russian","uz-Latn","vi","yue","zh-Hans","zh-Hant"] as const
+export type Language = typeof languages[number]

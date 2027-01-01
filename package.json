@@ -1,0 +1,59 @@
+{
+  "name": "voxkit",
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "peerDependencies": {
+    "react": ">=18",
+    "tinyasr-web": "^0.5.2"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "happy-dom": "21.0.4",
+    "playwright-core": "^1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tinyasr-web": "0.5.2",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  },
+  "description": "Headless speech recognition sessions with optional React and TinyASR adapters",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./tinyasr": {
+      "types": "./dist/tinyasr.d.ts",
+      "import": "./dist/tinyasr.js"
+    }
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "tinyasr-web": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit",
+    "test": "bun test",
+    "size": "bun run build && bun scripts/size.ts",
+    "prepack": "bun run build",
+    "test:browser": "bun run build && node scripts/browser.mjs",
+    "test:spark": "bun run build && node scripts/browser.mjs --spark"
+  }
+}
