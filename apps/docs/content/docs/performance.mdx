@@ -1,0 +1,27 @@
+---
+title: Performance
+description: Reproduce runtime and bundle measurements on your own hardware.
+---
+
+## Runtime
+
+Run `bun run bench` from the repository root. The runner measures 31 batches after six warmup batches. Each value is elapsed time per batch divided by the number of operations. The 95th percentile describes batch averages, not individual requests.
+
+This local run used Bun 1.5.0 on win32 x64 with an Intel(R) Core(TM) i9-14900HX.
+
+| Operation | Operations per batch | Median (µs) | p95 (µs) |
+| --- | ---: | ---: | ---: |
+| Insert at selection (512 chars) | 10000 | 0.0352 | 0.1764 |
+| Match last of 100 commands | 1000 | 3.0405 | 3.6457 |
+| Segment 1,000 words | 100 | 54.456 | 63.401 |
+| Seek timed word (1,000 words) | 5000 | 0.0672 | 0.0787 |
+| WebRTC VAD (20 ms frame) | 1000 | 1.9411 | 2.0469 |
+| Draft to 1 subscriber(s) | 5000 | 0.076 | 0.0861 |
+| Draft to 10 subscriber(s) | 5000 | 0.0871 | 0.1031 |
+| Draft to 100 subscriber(s) | 5000 | 0.2699 | 0.3005 |
+
+The draft tests dispatch mock events to synchronous subscribers without React rendering. WebRTC processes a generated signal after WASM initialization. The measurements exclude microphone access, downloads and TinyASR inference. Use the inspector to measure time to first transcript in your app, including pauses before speaking.
+
+## Bundle size
+
+Run `bun run size` to minify browser entries and measure gzip bytes. React, TinyASR and WebRTC runtime peers are external. The tests cover full entries and tree-shaken consumer imports. Model downloads and WASM assets must be budgeted separately.
