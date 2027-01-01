@@ -1,6 +1,8 @@
 'use client'
 
 import { createContext, createElement, useContext, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react'
+import type { VoiceActivity, ActivityState } from './activity.js'
+import { createLiveCaptions, type CaptionOptions, type CaptionState } from './captions.js'
 import { createVoiceInput, type VoiceInputOptions } from './input.js'
 import { createVoiceSearch, type VoiceSearchOptions } from './search.js'
 import { createVoiceCommands, type Commands, type CommandParams } from './commands.js'
@@ -101,4 +103,24 @@ export function useVoiceSearch(options: VoiceSearchOptions) {
     onSearch: (query, signal) => latest.current.onSearch(query, signal),
     ...(preview ? { onPreview: (query: string, signal: AbortSignal) => latest.current.onPreview?.(query, signal) } : {}),
   }), [client, latest, preview]))
+}
+
+/** The caller owns the activity client, which may be shared across components. */
+export function useVoiceActivity(client: VoiceActivity): ActivityState
+export function useVoiceActivity<T>(client: VoiceActivity, select: (state: ActivityState) => T): T
+export function useVoiceActivity(client: VoiceActivity, select: (state: ActivityState) => unknown = identity) {
+  return useSnapshot(client, select)
+}
+
+/** Subscribe alongside any active voice interaction without owning capture. */
+export function useLiveCaptions(options?: CaptionOptions): CaptionState {
+  const client = useVoiceClient()
+  const { maxChars = 42, maxSeconds = 6, pauseSeconds = 0.8 } = options ?? {}
+  const captions = useMemo(() => createLiveCaptions(client, { maxChars, maxSeconds, pauseSeconds }),
+    [client, maxChars, maxSeconds, pauseSeconds])
+  useCommit(() => {
+    captions.connect()
+    return captions.dispose
+  }, [captions])
+  return useSnapshot(captions, identity)
 }
