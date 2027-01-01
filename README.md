@@ -1,16 +1,19 @@
 # Voxkit
 
-Framework-independent speech recognition sessions with optional React and TinyASR adapters. Local development preview of v0.2.0.
+Framework-independent speech recognition sessions with optional React and TinyASR adapters. Local development preview of v0.3.0.
 
 | Entry | Purpose | Peer dependencies |
 | --- | --- | --- |
 | `voxkit` | Session lifecycle, subscriptions, model management | None |
 | `voxkit/react` | Provider and external store hooks | React 18+ |
 | `voxkit/tinyasr` | Browser microphone and file transcription | tinyasr-web ^0.5.2 |
+| `voxkit/activity` | Speech boundaries and level subscriptions | None |
+| `voxkit/captions` | Timed cues, seeking and subtitle export | None |
+| `voxkit/webrtc` | WebRTC VAD for PCM or browser capture | @ozymandiasthegreat/vad ^2.0.7 |
 
 ## Try the local package
 
-Run `bun install`, then `bun pm pack`. In a React app, run `bun add /path/to/voxkit-0.2.0.tgz tinyasr-web@0.5.2`. For Vite development add `optimizeDeps: { exclude: ['tinyasr-web'] }` to preserve worker and WASM asset URLs. Use localhost or HTTPS.
+Run `bun install`, then `bun pm pack`. In a React app, run `bun add /path/to/voxkit-0.3.0.tgz tinyasr-web@0.5.2`. For Vite development add `optimizeDeps: { exclude: ['tinyasr-web'] }` to preserve worker and WASM asset URLs. Use localhost or HTTPS.
 
 ## Framework-independent usage
 
@@ -135,6 +138,93 @@ function Tools() {
 - **Commands** match each new finalized segment once. Adapters should emit append-only cumulative finals with one command per segment. Literals ignore case and trailing sentence punctuation. Use :page for one word and :query* for one or more words at the end. Captures preserve case and are strings. A literal scores two, a single capture one, and a rest capture zero. Highest score wins, then declaration order. Use createCommandMatcher to test phrases without a microphone. Changing the React command keys replaces the controller.
 - **Search** previews the full draft after 200 ms by default. Each distinct cumulative final submits immediately. Pass the supplied signal to fetch, handle cancellation and check signal.aborted before applying asynchronous results. Stop cancels previews and lets a final request finish. Dispose cancels both.
 
+## Speech activity and live captions in v0.3
+
+### Standalone activity
+
+Install `bun add @ozymandiasthegreat/vad@2.0.7` to use the optional WebRTC adapter. It loads a small WASM classifier on start. No transcription engine, language pack or React dependency is needed.
+
+```ts
+import { createVoiceActivity } from 'voxkit/activity'
+import { webRTCActivity } from 'voxkit/webrtc'
+
+const activity = createVoiceActivity(webRTCActivity({ mode: 2 }), {
+  minSpeechMs: 80,
+  silenceMs: 400,
+  levelIntervalMs: 80,
+  onSpeechStart: ms => console.log('speech started', ms),
+  onSpeechEnd: ({ start, end }) => console.log('speech duration', end - start),
+})
+const off = activity.subscribe(() => {
+  const { speaking, level, error } = activity.getSnapshot()
+  console.log(speaking, level, error)
+})
+// Start from a user gesture. On teardown call off() and await activity.dispose().
+```
+
+Call `await activity.start()` and `await activity.stop()` to control capture. Speech segment boundaries are milliseconds on the processed frame clock. The end excludes the configured trailing silence. Level is normalized RMS. WebRTC mode ranges from 0 to 3, with higher values rejecting more sounds. Classification can mistake other sounds for speech. This detector observes speech independently of TinyASR and does not gate recognition.
+
+Browser capture requires a secure context, AudioWorklet, a 16 kHz AudioContext and a policy allowing blob worklet scripts. For a custom source, implement ActivityAdapter or call `await createWebRTCDetector(2)` from voxkit/webrtc and pass exactly 320 mono Float32 samples per process call at 16 kHz. Dispose the detector after use.
+
+### Shared capture and subtitles
+
+```ts
+import { createVoice, createVoiceActivity, createLiveCaptions, exportCaptions } from 'voxkit'
+import { tinyasr } from 'voxkit/tinyasr'
+import { webRTCActivity } from 'voxkit/webrtc'
+
+async function begin(stream: MediaStream) {
+  const voice = createVoice(tinyasr({ language: 'en', stream }))
+  const activity = createVoiceActivity(webRTCActivity({ stream }))
+  const captions = createLiveCaptions(voice, { maxChars: 42, maxSeconds: 6 })
+  captions.connect()
+  const off = captions.subscribe(() => {
+    const { cues, partial } = captions.getSnapshot()
+    console.log(cues.at(-1)?.text, partial)
+  })
+  async function finish() {
+    try {
+      await Promise.all([voice.stop(), activity.stop()])
+      return exportCaptions(captions.getSnapshot().cues, 'vtt')
+    } finally {
+      off()
+      captions.dispose()
+    }
+  }
+  try {
+    await Promise.all([voice.start(), activity.start()])
+    return finish
+  } catch (error) {
+    await finish()
+    throw error
+  }
+}
+```
+
+Pass the same microphone or media stream to both adapters. The caller owns the stream and stops its tracks after use. Start times can differ during model loading. Preload the model before playback if needed.
+
+Captions observe any recognition mode and never control capture. Connect before starting. Each final batch creates one or more immutable cues. Interim words appear only in draft. Changing the client or React segmentation settings starts a new observer without replaying prior batches. For a rolling view set maxCues. Omit that limit for full SRT or VTT exports. Only retained cues are exported.
+
+Timed words use **seconds**. For existing recordings call `segmentCaptions(transcript.words)` then `captionAt(cues, media.currentTime)` to find the active cue and word. Custom recognition adapters pass current draft words as the second argument to partial and only newly committed words as the second argument to final. Text-only adapters still expose text and partial, without invented timestamps.
+
+### React observers
+
+```tsx
+import type { VoiceActivity } from 'voxkit'
+import { useLiveCaptions, useVoiceActivity } from 'voxkit/react'
+
+function Subtitles({ activity }: { activity: VoiceActivity }) {
+  const speaking = useVoiceActivity(activity, s => s.speaking)
+  const { cues, partial } = useLiveCaptions({ maxCues: 2 })
+  return <section data-speaking={speaking} dir="auto">
+    {cues.map((cue, i) => <div key={cue.start + '-' + i}>{cue.text}</div>)}
+    <em>{partial}</em>
+  </section>
+}
+```
+
+Use inside VoiceProvider for captions. The activity hook also works independently outside the provider. Keep the activity client stable and dispose it in its owner. The hooks unsubscribe on unmount.
+
 ## Model lifecycle
 
 - `await voice.model.check()` checks whether the engine can reuse a loaded or cached pack. This does not guarantee offline access to worker assets.
@@ -152,11 +242,12 @@ Implement `VoiceAdapter` for another engine. Its `open` receives an abort signal
 ## Development
 
 - `bun run check` checks strict types including tests.
+- `bun run test:activity` checks Chrome with a local oscillator and a caller-owned stream.
 - `bun test` runs lifecycle, language parity and React tests.
 - `bun run test:browser` uses Node, Chrome and a simulated microphone. It downloads the English model and checks lazy loading and session lifecycle. It does not measure accuracy.
 - `bun run size` builds ESM and declarations, measures minified gzip entry sizes excluding peers and enforces a 5 KiB core budget.
 
-Captions UI and form integration are future work.
+Rendering and styling are up to the application.
 
 ## Experimental English fast start
 
