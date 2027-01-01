@@ -59,6 +59,7 @@
     "test:docs": "node scripts/docs.mjs",
     "release:check": "bun run check && bun run api:check && bun run test && bun run size && bun run bench && bun run test:packages && bun run build:playground && bun run test:forms && bun run build:docs && bun run test:docs",
     "npm:access": "bun tooling/build/npm-access.ts",
-    "bootstrap:pack": "bun run build && bun tooling/build/candidates.mjs"
+    "bootstrap:pack": "bun run build && bun tooling/build/candidates.mjs",
+    "bootstrap:npm": "bun run bootstrap:pack && bun tooling/build/bootstrap.ts"
   }
 }

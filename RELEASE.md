@@ -61,40 +61,15 @@ Run `npm whoami` and `bun run npm:access` to confirm the signed-in account and o
 | 12 | @voxkit/testing | voxkit-testing-1.0.0-rc.0.tgz |
 | 13 | @voxkit/webrtc | voxkit-webrtc-1.0.0-rc.0.tgz |
 
-### 2. Create the names only when ready to go public
+### 2. Preview the bootstrap
 
-**Publishing a release candidate makes its code public.** npm requires an existing package before trusted publishing can be configured. Even staging a new name creates a public placeholder. Do not run this step while keeping the names unpublished.
+Run `bun run bootstrap:npm` with Bun and npm 11.20 or newer. This rebuilds and checks the 13 archives and reads npm without writing. Review the plan before continuing.
 
-Publish the candidate for each package in the table's order. The following is the first package only. Substitute each remaining filename, approve npm's MFA prompt and verify the version and tag before moving to the next package. Stop on any error. Skip an existing candidate only after checking ownership and contents.
+### 3. Publish the public candidates and connect GitHub
 
-```sh
-npm publish ./artifacts/bootstrap/voxkit-core-1.0.0-rc.0.tgz --registry=https://registry.npmjs.org/ --access public --tag next --ignore-scripts --provenance=false
-npm view @voxkit/core dist-tags --registry=https://registry.npmjs.org/
-```
+Only when ready to go public, run `bun run bootstrap:npm --apply` in an interactive terminal as npm owner arashgh. Complete npm MFA prompts. The script publishes 1.0.0-rc.0 under next without provenance, verifies each registry integrity and then configures direct publish access for 0x0arash/voxkit, release.yml, environment npm. It never grants dist-tag management or uses a CI token. Run the stable workflow within two days or unused trust may expire.
 
-These are working prereleases under the next tag. They lack npm build provenance because the first upload is local. Never upload the stable 1.0.0 files this way. Once all 13 are registered, run `bun run npm:access` again to check write grants.
-
-### 3. Connect npm to GitHub
-
-Within two days of the intended stable release, open each package on npmjs.com, select **Settings → Trusted publishing → GitHub Actions** and enter the following values. Complete MFA as requested. New configurations expire without a successful first publication within two days.
-
-| Setting | Value |
-| --- | --- |
-| Organization or user | 0x0arash |
-| Repository | voxkit |
-| Workflow filename | release.yml |
-| Environment | npm |
-| Direct npm publish | Enabled |
-| Manage dist-tags | Leave disabled |
-
-Alternatively, configure each name using the CLI. This command changes trust settings. Replace @voxkit/core with each remaining package name.
-
-```sh
-npm trust github @voxkit/core --repo 0x0arash/voxkit --file release.yml --env npm --allow-publish
-npm trust list @voxkit/core
-```
-
-Verify all 13 trust records on npm. Do not add an NPM_TOKEN secret. The workflow has no token fallback. Do not grant trust to ci.yml.
+After interruption rerun from the same checkout. Matching candidates and publishers are skipped. Unexpected contents or grants require investigation. If npm requires MFA for reads, a local trust receipt may be used for 48 hours. Otherwise inspect the interactive npm listing and confirm only an empty list or an exact match. Verify the resulting records on npm. No stable versions or GitHub releases are created by this command.
 
 ### 4. Check and release manually
 
