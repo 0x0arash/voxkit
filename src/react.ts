@@ -1,6 +1,11 @@
 'use client'
 
-import { createContext, createElement, useContext, useEffect, useSyncExternalStore } from 'react'
+import { createContext, createElement, useContext, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react'
+import { createVoiceInput, type VoiceInputOptions } from './input.js'
+import { createVoiceSearch, type VoiceSearchOptions } from './search.js'
+import { createVoiceCommands, type Commands, type CommandParams } from './commands.js'
+import type { Interaction } from './interaction.js'
+
 import type { ReactNode } from 'react'
 import type { Voice, VoiceState, ModelState } from './index.js'
 
@@ -45,4 +50,55 @@ export function useVoiceModel(): ModelState
 export function useVoiceModel<T>(select: (state: ModelState) => T): T
 export function useVoiceModel(select: (state: ModelState) => unknown = identity) {
   return useSnapshot(useVoiceClient().model, select)
+}
+
+const useCommit = typeof window === 'undefined' ? useEffect : useLayoutEffect
+
+function useLatest<T>(value: T) {
+  const ref = useRef(value)
+  useCommit(() => { ref.current = value })
+  return ref
+}
+
+const inactive = () => false
+
+function useControl(control: Interaction) {
+  const client = useVoiceClient()
+  const active = useSyncExternalStore(client.subscribe, control.isActive, inactive)
+  useEffect(() => () => { void control.dispose().catch(() => {}) }, [control])
+  return useMemo(() => ({ active, start: control.start, stop: control.stop }), [active, control])
+}
+
+export function useVoiceInput(options: VoiceInputOptions) {
+  const client = useVoiceClient()
+  const latest = useLatest(options)
+  return useControl(useMemo(() => createVoiceInput(client, {
+    get mode() { return latest.current.mode ?? 'insert' },
+    read: () => latest.current.read(),
+    write: next => latest.current.write(next),
+  }), [client, latest]))
+}
+
+export function useVoiceCommands<const P extends string>(commands: Commands<P>) {
+  const client = useVoiceClient()
+  const latest = useLatest(commands)
+  const keys = JSON.stringify(Object.keys(commands))
+  return useControl(useMemo(() => {
+    const handlers = Object.create(null) as Commands<P>
+    for (const key of JSON.parse(keys) as P[]) {
+      handlers[key] = (params: CommandParams<P>) => latest.current[key]?.(params)
+    }
+    return createVoiceCommands(client, handlers)
+  }, [client, keys, latest]))
+}
+
+export function useVoiceSearch(options: VoiceSearchOptions) {
+  const client = useVoiceClient()
+  const latest = useLatest(options)
+  const preview = !!options.onPreview
+  return useControl(useMemo(() => createVoiceSearch(client, {
+    get debounce() { return latest.current.debounce ?? 200 },
+    onSearch: (query, signal) => latest.current.onSearch(query, signal),
+    ...(preview ? { onPreview: (query: string, signal: AbortSignal) => latest.current.onPreview?.(query, signal) } : {}),
+  }), [client, latest, preview]))
 }

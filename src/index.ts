@@ -166,3 +166,8 @@ export function createVoice(adapter: VoiceAdapter) {
 }
 
 export type Voice = ReturnType<typeof createVoice>
+
+export type { Interaction } from './interaction.js'
+export * from './input.js'
+export * from './commands.js'
+export * from './search.js'
