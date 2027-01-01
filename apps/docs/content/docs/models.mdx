@@ -8,7 +8,7 @@ The TinyASR adapter loads the optional `tinyasr-web` peer on demand. It uses [Te
 ## Files and URLs
 
 ```ts
-import { transcribe } from 'voxkit/tinyasr'
+import { transcribe } from '@voxkit/tinyasr'
 const transcript = await transcribe(new URL('/clip.wav', location.href), { language: 'en' })
 console.log(transcript.text, transcript.srt)
 ```
@@ -20,8 +20,8 @@ Use the voice client from [Getting started](/docs).
 - `await voice.model.check()` checks whether the engine can reuse a loaded or cached pack. This does not guarantee offline access to worker assets.
 - `await voice.model.download()` preloads the selected model. Subscribe through `voice.model.subscribe` or React for progress from 0 to 1. Concurrent requests share work. Cancellation resolves false. Other failures reject.
 - `voice.model.cancel()` cancels explicit preload. Starting directly also loads missing assets and refreshes cache status after startup. Use explicit preload for download progress.
-- `languages` and `Language` from `voxkit/tinyasr` list accepted tags, including script and regional variants. Select a language when creating the client.
-- `await transcribe(file, { language: 'en' })` from `voxkit/tinyasr` returns text, timed words, SRT and VTT. The engine also accepts URLs, audio buffers and 16 kHz mono Float32Array samples.
+- `languages` and `Language` from `@voxkit/tinyasr` list accepted tags, including script and regional variants. Select a language when creating the client.
+- `await transcribe(file, { language: 'en' })` from `@voxkit/tinyasr` returns text, timed words, SRT and VTT. The engine also accepts URLs, audio buffers and 16 kHz mono Float32Array samples.
 
 The runtime loads dynamically. By default the browser fetches model assets from Hugging Face and processes the audio locally. Model downloads can be tens of MB. Use `configureTinyASR({ modelBase, wasmBase, threads })` before initialization for custom hosting. Config and workers are shared across TinyASR clients. Stop all clients before calling `releaseTinyASR()` to release the shared engine or `clearTinyASRCache()` to also remove all cached packs. Recheck model state after clearing.
 

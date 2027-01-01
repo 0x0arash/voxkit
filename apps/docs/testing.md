@@ -1,13 +1,13 @@
 # Testing and DevTools
 
-The optional imports are `voxkit/testing`, `voxkit/devtools` and `voxkit/devtools/react`. Direct scoped equivalents are `@voxkit/testing`, `@voxkit/devtools` and `@voxkit/devtools/react`. Neither tool is exported by the main entry. No global speech or timer APIs are replaced.
+The optional imports are `@voxkit/testing`, `@voxkit/devtools` and `@voxkit/devtools/react`. Neither tool is exported by the main entry. No global speech or timer APIs are replaced.
 
 ## Deterministic recognition
 
 ```ts
-import { createVoiceMock, createActivityMock } from 'voxkit/testing'
-import { createVoiceCommands } from 'voxkit'
-import { createVoiceInspector } from 'voxkit/devtools'
+import { createVoiceMock, createActivityMock } from '@voxkit/testing'
+import { createVoiceCommands } from '@voxkit/commands'
+import { createVoiceInspector } from '@voxkit/devtools'
 
 const mock = createVoiceMock()
 const mic = createActivityMock({ silenceMs: 200 })
@@ -45,7 +45,7 @@ Use mock.client with VoiceProvider or framework-independent controllers. A mock 
 ## Inspecting a real client
 
 ```ts
-import { createVoiceInspector, mountDevtools } from 'voxkit/devtools'
+import { createVoiceInspector, mountDevtools } from '@voxkit/devtools'
 
 const inspector = createVoiceInspector(client)
 inspector.connect()
@@ -65,7 +65,7 @@ History defaults to 80 events. Speech and raw error messages are omitted unless 
 import { lazy, Suspense } from 'react'
 
 const Tools = lazy(async () => ({
-  default: (await import('voxkit/devtools/react')).VoiceDevtools,
+  default: (await import('@voxkit/devtools/react')).VoiceDevtools,
 }))
 
 // Within your component

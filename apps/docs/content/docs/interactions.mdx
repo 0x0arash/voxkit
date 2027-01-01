@@ -8,7 +8,9 @@ Start a mode from a user gesture. One client accepts one active mode so dictatio
 ## Framework-independent controllers
 
 ```ts
-import { createVoiceCommands, createVoiceInput, createVoiceSearch, textField } from 'voxkit'
+import { createVoiceCommands } from '@voxkit/commands'
+import { createVoiceInput, textField } from '@voxkit/input'
+import { createVoiceSearch } from '@voxkit/search'
 
 // Use the client from Getting started, named voice here.
 const field = document.querySelector('textarea')!
@@ -31,7 +33,7 @@ async function switchToSearch() {
 }
 ```
 
-The same factories are available through `voxkit/input`, `voxkit/commands` and `voxkit/search`.
+The same factories are available through `@voxkit/input`, `@voxkit/commands` and `@voxkit/search`.
 
 ## React controls
 
@@ -39,8 +41,8 @@ Render inside the provider from [React integration](/docs/react).
 
 ```tsx
 import { useRef, useState } from 'react'
-import { textField } from 'voxkit'
-import { useVoiceInput, useVoiceCommands, useVoiceSearch, useVoice } from 'voxkit/react'
+import { textField } from '@voxkit/input'
+import { useVoiceInput, useVoiceCommands, useVoiceSearch, useVoice } from '@voxkit/react'
 
 function Tools() {
   const ref = useRef<HTMLTextAreaElement>(null)

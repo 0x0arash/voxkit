@@ -4,7 +4,7 @@ import { useState } from 'react'
 
 export function Install() {
   const [copied, setCopied] = useState(false)
-  const cmd = 'bun add voxkit tinyasr-web'
+  const cmd = 'bun add @voxkit/core @voxkit/tinyasr tinyasr-web'
   return <button aria-label="Copy install command" onClick={async () => {
     try {
       await navigator.clipboard.writeText(cmd)

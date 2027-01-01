@@ -4,23 +4,27 @@ Framework-independent speech recognition sessions with optional React and TinyAS
 
 | Entry | Purpose | Peer dependencies |
 | --- | --- | --- |
-| `voxkit` | Session lifecycle, subscriptions, model management | None |
-| `voxkit/react` | Provider and external store hooks | React 18+ |
-| `voxkit/tinyasr` | Browser microphone and file transcription | tinyasr-web ^0.5.2 |
-| `voxkit/activity` | Speech boundaries and level subscriptions | None |
-| `voxkit/captions` | Timed cues, seeking and subtitle export | None |
-| `voxkit/webrtc` | WebRTC VAD for PCM or browser capture | @ozymandiasthegreat/vad ^2.0.7 |
-| `voxkit/forms` | Typed field navigation, parsing and validation | None |
-| `voxkit/react-hook-form` | Nested paths and host validation | react-hook-form ^7.55.0 |
-| `voxkit/testing` | Deterministic recognition and activity fixtures | None |
-| `voxkit/devtools` | Inspector store and browser panel | None |
-| `voxkit/devtools/react` | React DevTools panel | React 18+ |
+| `@voxkit/core` | Session lifecycle, subscriptions, model management | None |
+| `@voxkit/react` | Provider and external store hooks | React 18+ |
+| `@voxkit/tinyasr` | Browser microphone and file transcription | tinyasr-web ^0.5.2 |
+| `@voxkit/activity` | Speech boundaries and level subscriptions | None |
+| `@voxkit/captions` | Timed cues, seeking and subtitle export | None |
+| `@voxkit/webrtc` | WebRTC VAD for PCM or browser capture | @ozymandiasthegreat/vad ^2.0.7 |
+| `@voxkit/forms` | Typed field navigation, parsing and validation | None |
+| `@voxkit/react-hook-form` | Nested paths and host validation | react-hook-form ^7.55.0 |
+| `@voxkit/testing` | Deterministic recognition and activity fixtures | None |
+| `@voxkit/devtools` | Inspector store and browser panel | None |
+| `@voxkit/devtools/react` | React DevTools panel | React 18+ |
 
 ## Documentation and release checks
 
 Run `bun install --frozen-lockfile` and `bun run docs` to browse the Fumadocs site. Use `bun run build:docs` and `bun run start:docs` for a production preview. The site includes [setup](apps/docs/content/docs/index.mdx), [API signatures](apps/docs/content/docs/reference.mdx) and [performance measurements](apps/docs/content/docs/performance.mdx).
 
 Run `bun run bench` for a JSON runtime report, `bun run api:check` to detect public declaration changes and `bun run release:check` for the complete local verification. See the [release checklist](RELEASE.md), [changelog](CHANGELOG.md) and [MIT license](LICENSE).
+
+| `@voxkit/input` | Dictation and cursor helpers | None |
+| `@voxkit/search` | Voice search | None |
+| `@voxkit/commands` | Typed commands | None |
 
 ## Try the local package
 
@@ -34,23 +38,23 @@ Use createVoiceMock and createActivityMock in tests. Connect createVoiceInspecto
 
 ## Bun workspaces
 
-The private root orchestrates builds. The public umbrella package lives in packages/voxkit. Each feature also has a direct scoped entry, for example @voxkit/commands, @voxkit/react and @voxkit/forms. The session engine lives in @voxkit/core. Framework and browser adapters depend on their host libraries through optional peers. The umbrella preserves all v0.3 import paths.
+All 13 packages use the @voxkit scope. Install each package that you import. Start with `bun add @voxkit/core @voxkit/tinyasr tinyasr-web` for browser transcription. For hooks add `@voxkit/react` and React.
 
-- packages/ contains 14 independently buildable ESM workspaces with declarations and explicit dependency references.
+- packages/ contains 13 independently buildable ESM workspaces with declarations and explicit dependency references.
 - apps/docs/ contains the [form guide](apps/docs/content/docs/forms.mdx). apps/playground/ runs the [React example](examples/react-vite/Profile.tsx).
 - tooling/typescript/ holds strict shared settings. tooling/build/ packs and tests the artifacts. benchmarks/ checks package and consumer bundles.
-- Run `bun run test:packages` to create all tarballs under artifacts/ and verify them in a temporary consumer. Before public release, merge the map in artifacts/local-dependencies.json into both dependencies and overrides in a separate local Bun app, then run bun install there. The generated paths refer to this checkout. The umbrella tarball alone requires the other packages.
+- Run `bun run test:packages` to create all tarballs under artifacts/ and verify them in a temporary consumer. Before public release, merge the map in artifacts/local-dependencies.json into both dependencies and overrides in a separate local Bun app, then run bun install there. The generated paths refer to this checkout.
 - Run `bun run changeset` to describe a future release. Nothing is published automatically.
 
 ## Voice forms in v0.4
 
-Use createVoiceForm from voxkit/forms for any form store. React applications can combine useVoiceForm from voxkit/react and reactHookForm from voxkit/react-hook-form. Field paths and parser outputs are checked against the host types. Validation runs before auto-advance and submission requires explicit confirmation. [Read the API guide](apps/docs/content/docs/forms.mdx).
+Use createVoiceForm from @voxkit/forms for any form store. React applications can combine useVoiceForm from @voxkit/react and reactHookForm from @voxkit/react-hook-form. Field paths and parser outputs are checked against the host types. Validation runs before auto-advance and submission requires explicit confirmation. [Read the API guide](apps/docs/content/docs/forms.mdx).
 
 ## Framework-independent usage
 
 ```ts
-import { createVoice } from 'voxkit'
-import { tinyasr } from 'voxkit/tinyasr'
+import { createVoice } from '@voxkit/core'
+import { tinyasr } from '@voxkit/tinyasr'
 
 const voice = createVoice(tinyasr({ language: 'en' }))
 const unsubscribe = voice.subscribe(() => {
@@ -74,9 +78,9 @@ Share one client per active language and input. Concurrent starts on that client
 ```tsx
 'use client'
 import { useState } from 'react'
-import { createVoice } from 'voxkit'
-import { tinyasr } from 'voxkit/tinyasr'
-import { VoiceProvider, useVoiceClient, useVoice } from 'voxkit/react'
+import { createVoice } from '@voxkit/core'
+import { tinyasr } from '@voxkit/tinyasr'
+import { VoiceProvider, useVoiceClient, useVoice } from '@voxkit/react'
 
 export function App() {
   const [client] = useState(() => createVoice(tinyasr({ language: 'en' })))
@@ -107,7 +111,9 @@ Start a mode from a user gesture. One client accepts one active mode so dictatio
 ### Framework-independent controllers
 
 ```ts
-import { createVoiceCommands, createVoiceInput, createVoiceSearch, textField } from 'voxkit'
+import { createVoiceCommands } from '@voxkit/commands'
+import { createVoiceInput, textField } from '@voxkit/input'
+import { createVoiceSearch } from '@voxkit/search'
 
 // Use the voice client above.
 const field = document.querySelector('textarea')!
@@ -130,7 +136,7 @@ async function switchToSearch() {
 }
 ```
 
-The same factories are available through `voxkit/input`, `voxkit/commands` and `voxkit/search`.
+The same factories are available through `@voxkit/input`, `@voxkit/commands` and `@voxkit/search`.
 
 ### React controls
 
@@ -138,8 +144,8 @@ Render inside the provider from the example above.
 
 ```tsx
 import { useRef, useState } from 'react'
-import { textField } from 'voxkit'
-import { useVoiceInput, useVoiceCommands, useVoiceSearch, useVoice } from 'voxkit/react'
+import { textField } from '@voxkit/input'
+import { useVoiceInput, useVoiceCommands, useVoiceSearch, useVoice } from '@voxkit/react'
 
 function Tools() {
   const ref = useRef<HTMLTextAreaElement>(null)
@@ -176,8 +182,8 @@ function Tools() {
 Install `bun add @ozymandiasthegreat/vad@2.0.7` to use the optional WebRTC adapter. It loads a small WASM classifier on start. No transcription engine, language pack or React dependency is needed.
 
 ```ts
-import { createVoiceActivity } from 'voxkit/activity'
-import { webRTCActivity } from 'voxkit/webrtc'
+import { createVoiceActivity } from '@voxkit/activity'
+import { webRTCActivity } from '@voxkit/webrtc'
 
 const activity = createVoiceActivity(webRTCActivity({ mode: 2 }), {
   minSpeechMs: 80,
@@ -195,14 +201,16 @@ const off = activity.subscribe(() => {
 
 Call `await activity.start()` and `await activity.stop()` to control capture. Speech segment boundaries are milliseconds on the processed frame clock. The end excludes the configured trailing silence. Level is normalized RMS. WebRTC mode ranges from 0 to 3, with higher values rejecting more sounds. Classification can mistake other sounds for speech. This detector observes speech independently of TinyASR and does not gate recognition.
 
-Browser capture requires a secure context, AudioWorklet, a 16 kHz AudioContext and a policy allowing blob worklet scripts. For a custom source, implement ActivityAdapter or call `await createWebRTCDetector(2)` from voxkit/webrtc and pass exactly 320 mono Float32 samples per process call at 16 kHz. Dispose the detector after use.
+Browser capture requires a secure context, AudioWorklet, a 16 kHz AudioContext and a policy allowing blob worklet scripts. For a custom source, implement ActivityAdapter or call `await createWebRTCDetector(2)` from @voxkit/webrtc and pass exactly 320 mono Float32 samples per process call at 16 kHz. Dispose the detector after use.
 
 ### Shared capture and subtitles
 
 ```ts
-import { createVoice, createVoiceActivity, createLiveCaptions, exportCaptions } from 'voxkit'
-import { tinyasr } from 'voxkit/tinyasr'
-import { webRTCActivity } from 'voxkit/webrtc'
+import { createVoice } from '@voxkit/core'
+import { createVoiceActivity } from '@voxkit/activity'
+import { createLiveCaptions, exportCaptions } from '@voxkit/captions'
+import { tinyasr } from '@voxkit/tinyasr'
+import { webRTCActivity } from '@voxkit/webrtc'
 
 async function begin(stream: MediaStream) {
   const voice = createVoice(tinyasr({ language: 'en', stream }))
@@ -241,8 +249,8 @@ Timed words use **seconds**. For existing recordings call `segmentCaptions(trans
 ### React observers
 
 ```tsx
-import type { VoiceActivity } from 'voxkit'
-import { useLiveCaptions, useVoiceActivity } from 'voxkit/react'
+import type { VoiceActivity } from '@voxkit/activity'
+import { useLiveCaptions, useVoiceActivity } from '@voxkit/react'
 
 function Subtitles({ activity }: { activity: VoiceActivity }) {
   const speaking = useVoiceActivity(activity, s => s.speaking)
@@ -261,7 +269,7 @@ Use inside VoiceProvider for captions. The activity hook also works independentl
 - `await voice.model.check()` checks whether the engine can reuse a loaded or cached pack. This does not guarantee offline access to worker assets.
 - `await voice.model.download()` preloads the selected model. Subscribe through `voice.model.subscribe` or React for progress from 0 to 1. Concurrent requests share work. Cancellation resolves false. Other failures reject.
 - `voice.model.cancel()` cancels explicit preload. Starting directly also loads missing assets and refreshes cache status after startup. Use explicit preload for download progress.
-- `languages` and `Language` from `voxkit/tinyasr` list accepted tags, including script and regional variants. Select a language when creating the client.
+- `languages` and `Language` from `@voxkit/tinyasr` list accepted tags, including script and regional variants. Select a language when creating the client.
 - `await transcribe(file, { language: 'en' })` from the same entry returns text, timed words, SRT and VTT. The engine also accepts URLs, audio buffers and 16 kHz mono Float32Array samples.
 
 The runtime loads dynamically. By default the browser fetches model assets from Hugging Face and processes the audio locally. Model downloads can be tens of MB. Use `configureTinyASR({ modelBase, wasmBase, threads })` before initialization for custom hosting. Config and workers are shared across TinyASR clients. Stop all clients before calling `releaseTinyASR()` to release the shared engine or `clearTinyASRCache()` to also remove all cached packs. Recheck model state after clearing.
@@ -277,7 +285,7 @@ Implement `VoiceAdapter` for another engine. Its `open` receives an abort signal
 - `bun run test` builds all workspace references and runs the suite against public imports.
 - `bun run test:forms` checks the playground controls in Chrome. Set VOXKIT_TEST_WAV to a spoken WAV file to test the actual English model through Chrome’s test microphone. Set VOXKIT_PREVIEW=1 after bun run build:playground to test the production build.
 - `bun run test:browser` uses Node, Chrome and a simulated microphone. It downloads the English model and checks lazy loading and session lifecycle. It does not measure accuracy.
-- `bun run size` builds ESM and declarations, measures minified gzip entry sizes excluding peers and enforces per-package budgets including 5 KiB for the umbrella entry.
+- `bun run size` builds ESM and declarations, measures minified gzip entry sizes excluding peers and enforces per-package budgets.
 
 Rendering and styling are up to the application.
 

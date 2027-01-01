@@ -8,8 +8,8 @@ description: Detect speech independently, synchronize words and export subtitles
 Install `bun add @ozymandiasthegreat/vad@2.0.7` to use the optional WebRTC adapter. It loads a small WASM classifier on start. No transcription engine, language pack or React dependency is needed.
 
 ```ts
-import { createVoiceActivity } from 'voxkit/activity'
-import { webRTCActivity } from 'voxkit/webrtc'
+import { createVoiceActivity } from '@voxkit/activity'
+import { webRTCActivity } from '@voxkit/webrtc'
 
 const activity = createVoiceActivity(webRTCActivity({ mode: 2 }), {
   minSpeechMs: 80,
@@ -27,14 +27,16 @@ const off = activity.subscribe(() => {
 
 Call `await activity.start()` and `await activity.stop()` to control capture. Speech segment boundaries are milliseconds on the processed frame clock. The end excludes the configured trailing silence. Level is normalized RMS. WebRTC mode ranges from 0 to 3, with higher values rejecting more sounds. Classification can mistake other sounds for speech. This detector observes speech independently of TinyASR and does not gate recognition.
 
-Browser capture requires a secure context, AudioWorklet, a 16 kHz AudioContext and a policy allowing blob worklet scripts. For a custom source, implement ActivityAdapter or call `await createWebRTCDetector(2)` from voxkit/webrtc and pass exactly 320 mono Float32 samples per process call at 16 kHz. Dispose the detector after use.
+Browser capture requires a secure context, AudioWorklet, a 16 kHz AudioContext and a policy allowing blob worklet scripts. For a custom source, implement ActivityAdapter or call `await createWebRTCDetector(2)` from @voxkit/webrtc and pass exactly 320 mono Float32 samples per process call at 16 kHz. Dispose the detector after use.
 
 ## Shared capture and subtitles
 
 ```ts
-import { createVoice, createVoiceActivity, createLiveCaptions, exportCaptions } from 'voxkit'
-import { tinyasr } from 'voxkit/tinyasr'
-import { webRTCActivity } from 'voxkit/webrtc'
+import { createVoice } from '@voxkit/core'
+import { createVoiceActivity } from '@voxkit/activity'
+import { createLiveCaptions, exportCaptions } from '@voxkit/captions'
+import { tinyasr } from '@voxkit/tinyasr'
+import { webRTCActivity } from '@voxkit/webrtc'
 
 async function begin(stream: MediaStream) {
   const voice = createVoice(tinyasr({ language: 'en', stream }))
@@ -73,8 +75,8 @@ Timed words use **seconds**. For existing recordings call `segmentCaptions(trans
 ## React observers
 
 ```tsx
-import type { VoiceActivity } from 'voxkit'
-import { useLiveCaptions, useVoiceActivity } from 'voxkit/react'
+import type { VoiceActivity } from '@voxkit/activity'
+import { useLiveCaptions, useVoiceActivity } from '@voxkit/react'
 
 function Subtitles({ activity }: { activity: VoiceActivity }) {
   const speaking = useVoiceActivity(activity, s => s.speaking)

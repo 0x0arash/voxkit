@@ -7,12 +7,12 @@ Voxkit exposes speech recognition as a framework-independent client. The [React 
 
 ## Install
 
-These commands target the 1.0 packages. Before the npm release, use the [local workspace instructions](https://github.com/0x0arash/voxkit#bun-workspaces).
+These commands target the 1.0 packages. Import each feature directly from its scoped package, for example `@voxkit/commands`. Before the npm release, use the [local workspace instructions](https://github.com/0x0arash/voxkit#bun-workspaces).
 
 ```sh
-bun add voxkit tinyasr-web
+bun add @voxkit/core @voxkit/tinyasr tinyasr-web
 # or
-npm install voxkit tinyasr-web
+npm install @voxkit/core @voxkit/tinyasr tinyasr-web
 ```
 
 Use HTTPS or localhost. For Vite development, add `optimizeDeps: { exclude: ['tinyasr-web'] }` to keep worker and WebAssembly asset URLs intact.
@@ -29,8 +29,8 @@ Add a button and a live transcript to your page.
 In a browser module, create the client and bind those elements.
 
 ```ts
-import { createVoice } from 'voxkit'
-import { tinyasr } from 'voxkit/tinyasr'
+import { createVoice } from '@voxkit/core'
+import { tinyasr } from '@voxkit/tinyasr'
 
 const voice = createVoice(tinyasr({ language: 'en' }))
 const button = document.querySelector<HTMLButtonElement>('#talk')!

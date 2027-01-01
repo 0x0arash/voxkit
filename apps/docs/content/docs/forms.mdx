@@ -8,8 +8,8 @@ A form uses the same voice client as input, search and commands. Start one inter
 ## Framework-independent controller
 
 ```ts
-import { createVoiceForm, type FormAdapter } from 'voxkit/forms'
-import type { Voice } from 'voxkit'
+import { createVoiceForm, type FormAdapter } from '@voxkit/forms'
+import type { Voice } from '@voxkit/core'
 
 type Profile = { name: string, age: number }
 
@@ -52,8 +52,8 @@ Install React and React Hook Form 7.55 or newer within major version 7. Wrap the
 
 ```tsx
 import { useForm } from 'react-hook-form'
-import { useVoiceForm } from 'voxkit/react'
-import { reactHookForm } from 'voxkit/react-hook-form'
+import { useVoiceForm } from '@voxkit/react'
+import { reactHookForm } from '@voxkit/react-hook-form'
 
 function useProfile() {
   const form = useForm<{ person: { age: number } }>()
