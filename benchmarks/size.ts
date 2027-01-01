@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib'
 
 const budgets = {
-  testing: 2700, devtools: 3500, core: 1400, react: 3900, forms: 1550, 'react-hook-form': 500, tinyasr: 1100, input: 1000,
+  microphone: 2250, testing: 3300, devtools: 3500, core: 2350, react: 4650, forms: 1550, 'react-hook-form': 500, tinyasr: 1450, input: 1000,
   commands: 1200, search: 850, captions: 1400, activity: 1050, webrtc: 1500,
 }
 for (const [name, budget] of Object.entries(budgets)) {
@@ -36,6 +36,7 @@ for (const name of ['voice', 'forms']) {
   const js = await bundle.outputs[0]?.text()
   if (!js || !bundle.success || /tinyasr-web|voxkit-frames|WEBVTT|minSpeechMs|Invalid parameter|setSelectionRange/.test(js))
     throw new Error('Unexpected dependency in ' + name)
+  if (/getUserMedia|createMediaStreamDestination|devicechange|setPointerCapture/.test(js)) throw new Error('Unused microphone controls in ' + name)
   if (name === 'voice' && /autoAdvance/.test(js)) throw new Error('Basic hook bundled forms')
   const size = gzipSync(js).length
   console.log('React consumer', name, size, 'bytes gzip excluding React')

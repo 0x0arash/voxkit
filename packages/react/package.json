@@ -23,7 +23,8 @@
     "@voxkit/search": "workspace:*",
     "@voxkit/activity": "workspace:*",
     "@voxkit/captions": "workspace:*",
-    "@voxkit/forms": "workspace:*"
+    "@voxkit/forms": "workspace:*",
+    "@voxkit/microphone": "workspace:*"
   },
   "peerDependencies": {
     "react": ">=18"

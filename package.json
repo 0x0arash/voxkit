@@ -34,7 +34,8 @@
     "@voxkit/search": "workspace:*",
     "@voxkit/testing": "workspace:*",
     "@voxkit/tinyasr": "workspace:*",
-    "@voxkit/webrtc": "workspace:*"
+    "@voxkit/webrtc": "workspace:*",
+    "@voxkit/microphone": "workspace:*"
   },
   "scripts": {
     "build": "tsc -b tsconfig.build.json",

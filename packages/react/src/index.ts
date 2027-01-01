@@ -10,21 +10,27 @@ import { createVoiceCommands, type Commands, type CommandParams } from '@voxkit/
 import type { Interaction } from '@voxkit/core/interaction'
 
 import type { ReactElement, ReactNode } from 'react'
-import type { Voice, VoiceState, ModelState } from '@voxkit/core'
+import type { Microphone } from '@voxkit/microphone'
+import { createPushToTalk, type VoiceError, type TalkControl, type Voice, type VoiceState, type ModelState } from '@voxkit/core'
 
 const Context = createContext<Voice | null>(null)
 
+const MicContext = createContext<Microphone | null>(null)
+
 export interface VoiceProviderProps {
+  microphone?: Microphone
   client: Voice
   children?: ReactNode
   disposeOnUnmount?: boolean
 }
 
-export function VoiceProvider({ client, children, disposeOnUnmount = true }: VoiceProviderProps): ReactElement {
+export function VoiceProvider({ client, microphone, children, disposeOnUnmount = true }: VoiceProviderProps): ReactElement {
   useEffect(() => () => {
     if (disposeOnUnmount) void client.dispose().catch(() => {})
   }, [client, disposeOnUnmount])
-  return createElement(Context.Provider, { value: client }, children)
+  return createElement(Context.Provider, { value: client }, microphone
+    ? createElement(MicContext.Provider, { value: microphone }, children)
+    : children)
 }
 
 export function useVoiceClient(): Voice {
@@ -163,4 +169,57 @@ export function useVoiceForm<T extends object, const K extends Extract<keyof T, 
   const snapshot = useSnapshot(form, identity)
   const control = useControl(form)
   return { ...form, ...snapshot, ...control }
+}
+
+export function useVoiceControls() {
+  const { start, stop, pause, resume, cancel, toggle } = useVoiceClient()
+  return useMemo(() => ({ start, stop, pause, resume, cancel, toggle }), [start, stop, pause, resume, cancel, toggle])
+}
+
+function useMic(input?: Microphone) {
+  const context = useContext(MicContext)
+  const mic = input ?? context
+  if (!mic) throw Error('Pass a microphone or set VoiceProvider microphone')
+  return mic
+}
+
+export function useMicrophone(input?: Microphone) {
+  const mic = useMic(input)
+  const snapshot = useSnapshot(mic, identity)
+  return { ...snapshot, select: mic.select, refresh: mic.refresh }
+}
+
+export function useMicrophonePermission(input?: Microphone) {
+  return useSnapshot(useMic(input), state => state.permission)
+}
+
+export function usePushToTalk(control?: TalkControl, onError?: (error: VoiceError) => void) {
+  const client = useVoiceClient()
+  const latest = useLatest({ control, onError })
+  const hold = useMemo(() => {
+    let owner: TalkControl | undefined
+    return createPushToTalk({
+      async start() {
+        const status = client.getSnapshot().status
+        if (status !== 'idle' && status !== 'error') return
+        owner = latest.current.control ?? client
+        await owner.start()
+      },
+      async stop() {
+        const active = owner
+        owner = undefined
+        if (!active) return
+        if (client.getSnapshot().status === 'starting') await client.cancel()
+        else await active.stop()
+      },
+    }, error => latest.current.onError?.(error))
+  }, [client, latest])
+  useEffect(() => {
+    window.addEventListener('blur', hold.release)
+    return () => {
+      window.removeEventListener('blur', hold.release)
+      hold.release()
+    }
+  }, [hold])
+  return hold
 }

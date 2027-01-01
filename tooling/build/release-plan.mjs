@@ -9,7 +9,7 @@ export const initialOrder = [
   'devtools', 'react', 'react-hook-form', 'testing', 'webrtc',
 ]
 
-export const order = [...initialOrder, 'microphone']
+export const order = initialOrder.flatMap(key => key === 'react' ? ['microphone', key] : [key])
 
 export function inspect(directory, subjects) {
   assert.deepEqual(readdirSync('packages').sort(), [...order].sort())

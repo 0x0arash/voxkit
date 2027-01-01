@@ -17,6 +17,7 @@
         "@voxkit/devtools": "workspace:*",
         "@voxkit/forms": "workspace:*",
         "@voxkit/input": "workspace:*",
+        "@voxkit/microphone": "workspace:*",
         "@voxkit/react": "workspace:*",
         "@voxkit/react-hook-form": "workspace:*",
         "@voxkit/search": "workspace:*",
@@ -156,6 +157,7 @@
         "@voxkit/core": "workspace:*",
         "@voxkit/forms": "workspace:*",
         "@voxkit/input": "workspace:*",
+        "@voxkit/microphone": "workspace:*",
         "@voxkit/search": "workspace:*",
       },
       "peerDependencies": {
