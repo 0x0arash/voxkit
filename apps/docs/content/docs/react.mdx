@@ -36,6 +36,10 @@ function Dictate() {
 
 For narrow subscriptions use `useVoice(s => s.status)` or `useVoiceModel(s => s.progress)`. Return primitives or stable references. The provider disposes its client on unmount. Set `disposeOnUnmount={false}` when managing lifetime externally.
 
+## Microphone hooks
+
+See [session controls](/docs/sessions#react) for device selection, permission tracking, push-to-talk and toggling.
+
 ## Server rendering
 
 Import the hooks in a client component. Keep microphone access in event handlers and create a fresh client for each application instance. A provider owns cleanup unless you pass `disposeOnUnmount={false}`.

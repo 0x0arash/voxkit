@@ -1,0 +1,117 @@
+---
+title: Microphones and session controls
+description: Select an input, share capture, set recording limits and recover from permission changes.
+---
+
+## Session controls
+
+Create the client once. Start it from a user gesture on HTTPS or localhost. The default session keeps listening until stopped. Each new start resets the transcript.
+
+```ts
+import { createVoice } from '@voxkit/core'
+import { tinyasr } from '@voxkit/tinyasr'
+
+const voice = createVoice(tinyasr({ language: 'en' }), {
+  microphone: {
+    echoCancellation: true,
+    noiseSuppression: true,
+    autoGainControl: true,
+  },
+  session: {
+    continuous: true,
+    startupTimeout: 120_000,
+    autoStopAfterSilence: 5_000,
+    maxDuration: 60_000,
+  },
+})
+```
+
+- Call `await voice.toggle()` for a start/stop button. Await transitions before changing modes.
+- `pause()` mutes capture while keeping the session open. Previously captured audio can still finalize. `resume()` continues with the same transcript. Pausing keeps the microphone allocated.
+- `stop()` waits for the last words and releases capture. `cancel()` ignores pending words and keeps previously committed text. A browser permission prompt can remain open after cancellation. Late streams are released.
+- Pass per-start overrides such as `await voice.start({ continuous: false, signal: controller.signal })` for a single committed utterance or an external abort signal. Aborting cancels the session.
+
+Limits use milliseconds. Zero disables a limit. Startup includes model loading. Maximum duration counts listening time, excluding pauses. The silence timer starts when listening begins and restarts on resume. Without activity events, the client uses transcript updates as a proxy for speech. Choose a generous interval for slower models. The playground reports WebRTC speech transitions for more accurate timing.
+
+## Choose and share an input
+
+Add `@voxkit/microphone` for device enumeration, permission updates and switching during recognition. The manager uses Web Audio to route a physical input to independent streams. Configure constraints on the manager when sharing an input.
+
+```ts
+import { createVoice } from '@voxkit/core'
+import { createMicrophone, withMicrophone } from '@voxkit/microphone'
+import { tinyasr } from '@voxkit/tinyasr'
+
+const mic = createMicrophone({ echoCancellation: true, noiseSuppression: true })
+const voice = createVoice(withMicrophone(mic, tinyasr({ language: 'en' })))
+
+const unsubscribe = mic.subscribe(() => {
+  const { permission, devices, selected, error } = mic.getSnapshot()
+  console.log(permission, devices.map(d => d.label), selected, error?.message)
+})
+
+async function switchInput(deviceId: string) {
+  await mic.select(deviceId)
+}
+
+async function teardown() {
+  unsubscribe()
+  await voice.dispose()
+  mic.dispose()
+}
+```
+
+Device names may be empty until permission is granted. Use the empty string for the system default. Selection before capture does not open a device. A failed switch keeps the working input. A disconnected active device ends the session. Let the user select another device and restart.
+
+For a second consumer, call `const lease = await mic.acquire()` and use `lease.stream`. Call `lease.release()` in cleanup. Each lease can pause independently. Releasing the last one closes the audio context and stops the source. Dispose the manager only after all consumers are finished.
+
+## React
+
+Pass the same manager used by the adapter to the provider. Hooks also accept a manager directly for device UI outside a provider.
+
+```tsx
+import { VoiceProvider, useMicrophone, useMicrophonePermission,
+  usePushToTalk, useVoiceControls } from '@voxkit/react'
+
+function Controls() {
+  const { devices, selected, select } = useMicrophone()
+  const permission = useMicrophonePermission()
+  const { toggle } = useVoiceControls()
+  const { bind } = usePushToTalk()
+  return <>
+    <select aria-label="Microphone" value={selected}
+      onChange={e => void select(e.target.value).catch(console.error)}>
+      <option value="">System default</option>
+      {devices.filter(d => d.deviceId).map((d, i) =>
+        <option key={d.deviceId} value={d.deviceId}>{d.label || 'Input ' + (i + 1)}</option>)}
+    </select>
+    <button type="button" disabled={permission === 'denied'}
+      onClick={() => void toggle().catch(console.error)}>Toggle microphone</button>
+    <button type="button" style={{ touchAction: 'none' }} {...bind}>Hold to talk</button>
+  </>
+}
+
+// Inside your component, with the voice and mic instances created above
+// <VoiceProvider client={voice} microphone={mic}><Controls /></VoiceProvider>
+```
+
+Hold with a pointer, Space or Enter. Release, lost pointer capture or blur ends the hold. Use `usePushToTalk(input)` to start a dictation controller instead of the bare client. In other frameworks use `createPushToTalk(voice)` from core and wire its `press` and `release` methods to your controls.
+
+## Browser capabilities and errors
+
+Call `getVoiceCapabilities()` from `@voxkit/microphone` to check secure context, microphone, device enumeration, Web Audio, AudioWorklet, WebAssembly, workers and supported constraints without prompting. The Permissions API can reject microphone queries. Treat `unknown` as inconclusive and offer a user-initiated start. Always keep a keyboard alternative.
+
+Inspect `voice.getSnapshot().error?.code` and `voice.model.getSnapshot().error?.code`. Catch rejected control promises as well.
+
+| Code | Recovery |
+| --- | --- |
+| permission-denied | Ask the user to allow microphone access in browser settings. |
+| microphone-unavailable, device-disconnected | Refresh inputs and select a working device. |
+| unsupported-browser, unsupported-operation | Check browser capabilities and adapter support. |
+| model-download-failed | Check network access and asset hosting before retrying. |
+| timeout, cancelled, busy | Wait for cleanup, then let the user retry. |
+| recognition-failed | Inspect the original cause and offer manual entry. |
+
+## Custom recognition adapters
+
+Consume `events.stream` when using the microphone wrapper. The wrapper owns that stream. For direct capture, honor `events.microphone` and provide synchronous `setPaused(paused)` on the session. An adapter without pause support rejects pause with `unsupported-operation`. Report speech transitions via `events.activity?.(speaking)` and honor `events.signal` during startup.

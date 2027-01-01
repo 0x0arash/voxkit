@@ -17,7 +17,7 @@ export default function Home() {
     </header>
     <div className="hero">
       <section>
-        <div className="eyebrow">V1.0 &nbsp; / &nbsp; TypeScript + React</div>
+        <div className="eyebrow">V1.1 &nbsp; / &nbsp; TypeScript + React</div>
         <h1>Give your app<br/><i>a voice input.</i></h1>
         <p>Turn speech into text, commands and captions in the browser. Keep audio on the device with TinyASR.</p>
         <div className="actions"><Link href="/docs">Get started <ArrowRight size={17}/></Link><Install /></div>

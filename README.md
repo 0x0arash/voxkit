@@ -76,6 +76,7 @@ Install only the packages you import. Each ships as a tree-shakable ES module wi
 | What you want to build | Packages | Guide |
 | --- | --- | --- |
 | Browser speech recognition | `@voxkit/core`, `@voxkit/tinyasr` | [Models and caching](https://voxkit-docs.pages.dev/docs/models) |
+| Microphone selection and session controls | `@voxkit/microphone`, `@voxkit/core` | [Capture and push-to-talk](apps/docs/content/docs/sessions.mdx) |
 | React components | `@voxkit/react` | [Hooks and providers](https://voxkit-docs.pages.dev/docs/react) |
 | Dictation, typed commands or voice search | `@voxkit/input`, `@voxkit/commands`, `@voxkit/search` | [Voice interactions](https://voxkit-docs.pages.dev/docs/interactions) |
 | Speech detection and live subtitles | `@voxkit/activity`, `@voxkit/webrtc`, `@voxkit/captions` | [Activity and captions](https://voxkit-docs.pages.dev/docs/captions) |

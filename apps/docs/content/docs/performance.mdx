@@ -24,4 +24,4 @@ The draft tests dispatch mock events to synchronous subscribers without React re
 
 ## Bundle size
 
-Run `bun run size` to minify browser entries and measure gzip bytes. React, TinyASR and WebRTC runtime peers are external. The tests cover full entries and tree-shaken consumer imports. Model downloads and WASM assets must be budgeted separately.
+Run `bun run size` to minify browser entries and measure gzip bytes. React, TinyASR and WebRTC runtime peers are external. The tests cover full entries and tree-shaken consumer imports. Model downloads and WASM assets must be budgeted separately. The React consumer probes also check that ordinary voice and forms hooks omit device capture and push-to-talk handlers.

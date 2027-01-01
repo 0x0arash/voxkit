@@ -118,9 +118,68 @@ export {};
 
 ## @voxkit/core
 
+### errors.d.ts (supporting types)
+
+```ts
+export type VoiceErrorCode = 'permission-denied' | 'microphone-unavailable' | 'device-disconnected' | 'unsupported-browser' | 'unsupported-operation' | 'model-download-failed' | 'timeout' | 'cancelled' | 'busy' | 'recognition-failed';
+export declare class VoiceError extends Error {
+    readonly code: VoiceErrorCode;
+    constructor(code: VoiceErrorCode, message: string, cause?: unknown);
+}
+export declare function voiceError(reason: unknown, fallback?: VoiceErrorCode): VoiceError;
+```
+
+### hold.d.ts (supporting types)
+
+```ts
+import { type VoiceError } from './errors.js';
+export interface TalkControl {
+    start(): Promise<void>;
+    stop(): Promise<void>;
+}
+/** One pointer or keyboard owner per hold. Release on blur, lost capture or teardown. */
+export declare function createPushToTalk(control: TalkControl, onError?: (error: VoiceError) => void): {
+    press: (key?: number | string) => void;
+    release: () => void;
+    bind: {
+        onPointerDown(e: {
+            button: number;
+            pointerId: number;
+            currentTarget: {
+                setPointerCapture(id: number): void;
+            };
+        }): void;
+        onPointerUp: (e: {
+            pointerId: number;
+        }) => void;
+        onPointerCancel: (e: {
+            pointerId: number;
+        }) => void;
+        onLostPointerCapture: (e: {
+            pointerId: number;
+        }) => void;
+        onBlur: () => void;
+        onKeyDown(e: {
+            key: string;
+            preventDefault(): void;
+        } & {
+            repeat: boolean;
+        }): void;
+        onKeyUp(e: {
+            key: string;
+            preventDefault(): void;
+        }): void;
+    };
+};
+```
+
 ### Main entry
 
 ```ts
+import { VoiceError } from './errors.js';
+import { type SessionOptions } from './policy.js';
+export { VoiceError, voiceError, type VoiceErrorCode } from './errors.js';
+export type { SessionOptions } from './policy.js';
 export interface TimedWord {
     readonly text: string;
     readonly start: number;
@@ -128,25 +187,29 @@ export interface TimedWord {
     readonly join?: boolean;
 }
 export interface VoiceState {
-    readonly status: 'idle' | 'starting' | 'listening' | 'stopping' | 'error';
+    readonly status: 'idle' | 'starting' | 'listening' | 'paused' | 'stopping' | 'error';
     /** Latest committed batch and replaceable draft, in seconds. */
     readonly words: readonly TimedWord[];
     readonly draft: readonly TimedWord[];
     readonly text: string;
     readonly partial: string;
-    readonly error: Error | null;
+    readonly error: VoiceError | null;
 }
 export interface ModelState {
     readonly status: 'unknown' | 'checking' | 'missing' | 'downloading' | 'cached' | 'error';
     readonly progress: number;
-    readonly error: Error | null;
+    readonly error: VoiceError | null;
 }
 export interface Session {
+    setPaused?(paused: boolean): void;
     start(): Promise<void>;
     /** Flush final text and release capture, including after a failed start. */
     stop(): Promise<void>;
 }
 export interface VoiceEvents {
+    microphone?: MediaTrackConstraints;
+    stream?: MediaStream;
+    activity?(speaking: boolean): void;
     signal: AbortSignal;
     partial(text: string, words?: readonly TimedWord[]): void;
     /** Complete committed transcript for this session. */
@@ -168,13 +231,24 @@ export interface VoiceModel extends SnapshotStore<ModelState> {
     download(): Promise<boolean>;
     cancel(): void;
 }
-export interface Voice extends SnapshotStore<VoiceState>, Session {
+export interface Voice extends SnapshotStore<VoiceState> {
+    start(options?: SessionOptions): Promise<void>;
+    stop(): Promise<void>;
+    cancel(): Promise<void>;
+    toggle(): Promise<void>;
+    pause(): Promise<void>;
+    resume(): Promise<void>;
     model: VoiceModel;
     fail(reason: unknown): void;
     dispose(): Promise<void>;
 }
-export declare function createVoice(adapter: VoiceAdapter): Voice;
+export interface VoiceOptions {
+    session?: SessionOptions;
+    microphone?: MediaTrackConstraints;
+}
+export declare function createVoice(adapter: VoiceAdapter, options?: VoiceOptions): Voice;
 export type { Interaction } from './interaction.js';
+export { createPushToTalk, type TalkControl } from './hold.js';
 ```
 
 ### @voxkit/core/interaction
@@ -193,6 +267,28 @@ interface Sink {
 }
 export declare function interaction(client: Voice, open: () => Sink): Interaction;
 export {};
+```
+
+### policy.d.ts (supporting types)
+
+```ts
+export interface SessionOptions {
+    /** Stop on the first committed utterance when false. */
+    continuous?: boolean;
+    /** Milliseconds of quiet, including initial silence. */
+    autoStopAfterSilence?: number;
+    /** Listening milliseconds, excluding pauses. */
+    maxDuration?: number;
+    /** Deadline in milliseconds for opening and starting an adapter. */
+    startupTimeout?: number;
+    signal?: AbortSignal;
+}
+export declare function checkLimits(options: SessionOptions): void;
+export declare function deadlines(options: SessionOptions, stop: () => void, timeout: () => void): {
+    activity: (value?: boolean) => void;
+    pause: () => void;
+    resume(): void;
+};
 ```
 
 ### @voxkit/core/store
@@ -353,6 +449,48 @@ export declare function createVoiceInput(client: Voice, options: VoiceInputOptio
 export declare function textField(get: () => HTMLInputElement | HTMLTextAreaElement | null, onValue?: (value: string) => void): VoiceInputOptions;
 ```
 
+## @voxkit/microphone
+
+### Main entry
+
+```ts
+import { VoiceError, type SnapshotStore, type VoiceAdapter } from '@voxkit/core';
+export interface MicrophoneState {
+    readonly devices: readonly MediaDeviceInfo[];
+    readonly selected: string;
+    readonly permission: PermissionState | 'unknown';
+    readonly active: boolean;
+    readonly error: VoiceError | null;
+}
+export interface MicrophoneLease {
+    readonly stream: MediaStream;
+    setPaused(paused: boolean): void;
+    release(): void;
+}
+export interface Microphone extends SnapshotStore<MicrophoneState> {
+    refresh(): Promise<void>;
+    select(deviceId: string): Promise<void>;
+    acquire(onEnded?: (error: VoiceError) => void, signal?: AbortSignal): Promise<MicrophoneLease>;
+    dispose(): void;
+}
+export declare function getVoiceCapabilities(): {
+    secureContext: boolean;
+    microphone: boolean;
+    enumerateDevices: boolean;
+    permissions: boolean;
+    deviceChange: boolean;
+    audioContext: boolean;
+    audioWorklet: boolean;
+    webAssembly: boolean;
+    workers: boolean;
+    constraints: MediaTrackSupportedConstraints;
+};
+/** A stable Web Audio destination lets consumers keep their streams during a device swap. */
+export declare function createMicrophone(constraints?: MediaTrackConstraints): Microphone;
+/** The adapter must use events.stream as its audio input. */
+export declare function withMicrophone(microphone: Microphone, adapter: VoiceAdapter): VoiceAdapter;
+```
+
 ## @voxkit/react
 
 ### Main entry
@@ -365,13 +503,15 @@ import { type VoiceInputOptions } from '@voxkit/input';
 import { type VoiceSearchOptions } from '@voxkit/search';
 import { type Commands } from '@voxkit/commands';
 import type { ReactElement, ReactNode } from 'react';
-import type { Voice, VoiceState, ModelState } from '@voxkit/core';
+import type { Microphone } from '@voxkit/microphone';
+import { type VoiceError, type TalkControl, type Voice, type VoiceState, type ModelState } from '@voxkit/core';
 export interface VoiceProviderProps {
+    microphone?: Microphone;
     client: Voice;
     children?: ReactNode;
     disposeOnUnmount?: boolean;
 }
-export declare function VoiceProvider({ client, children, disposeOnUnmount }: VoiceProviderProps): ReactElement;
+export declare function VoiceProvider({ client, microphone, children, disposeOnUnmount }: VoiceProviderProps): ReactElement;
 export declare function useVoiceClient(): Voice;
 export declare function useVoice(): VoiceState;
 export declare function useVoice<T>(select: (state: VoiceState) => T): T;
@@ -411,6 +551,57 @@ export declare function useVoiceForm<T extends object, const K extends Extract<k
     start(): Promise<void>;
     stop(): Promise<void>;
 };
+export declare function useVoiceControls(): {
+    start: (options?: import("@voxkit/core").SessionOptions) => Promise<void>;
+    stop: () => Promise<void>;
+    pause: () => Promise<void>;
+    resume: () => Promise<void>;
+    cancel: () => Promise<void>;
+    toggle: () => Promise<void>;
+};
+export declare function useMicrophone(input?: Microphone): {
+    devices: readonly MediaDeviceInfo[];
+    selected: string;
+    permission: PermissionState | 'unknown';
+    active: boolean;
+    error: VoiceError | null;
+    select: (deviceId: string) => Promise<void>;
+    refresh: () => Promise<void>;
+};
+export declare function useMicrophonePermission(input?: Microphone): "unknown" | PermissionState;
+export declare function usePushToTalk(control?: TalkControl, onError?: (error: VoiceError) => void): {
+    press: (key?: number | string) => void;
+    release: () => void;
+    bind: {
+        onPointerDown(e: {
+            button: number;
+            pointerId: number;
+            currentTarget: {
+                setPointerCapture(id: number): void;
+            };
+        }): void;
+        onPointerUp: (e: {
+            pointerId: number;
+        }) => void;
+        onPointerCancel: (e: {
+            pointerId: number;
+        }) => void;
+        onLostPointerCapture: (e: {
+            pointerId: number;
+        }) => void;
+        onBlur: () => void;
+        onKeyDown(e: {
+            key: string;
+            preventDefault(): void;
+        } & {
+            repeat: boolean;
+        }): void;
+        onKeyUp(e: {
+            key: string;
+            preventDefault(): void;
+        }): void;
+    };
+};
 ```
 
 ## @voxkit/react-hook-form
@@ -449,7 +640,7 @@ export declare function createVoiceSearch(client: Voice, options: VoiceSearchOpt
 import { type VoiceAdapter, type TimedWord } from '@voxkit/core';
 import { type ActivityAdapter, type ActivityOptions } from '@voxkit/activity';
 export type VoiceStep = ({
-    type: 'start' | 'stop';
+    type: 'start' | 'stop' | 'cancel' | 'pause' | 'resume';
 } | {
     type: 'partial' | 'final' | 'speak';
     text: string;
@@ -499,7 +690,7 @@ export declare function createActivityMock(options?: ActivityOptions): {
 ### Main entry
 
 ```ts
-import type { VoiceAdapter } from '@voxkit/core';
+import { type VoiceAdapter } from '@voxkit/core';
 import type { Language } from './languages.js';
 import type { StartOptions, AudioSource, TranscribeOptions, Config } from 'tinyasr-web';
 export { languages, type Language } from './languages.js';

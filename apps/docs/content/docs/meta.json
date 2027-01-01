@@ -1,6 +1,7 @@
 {
   "pages": [
     "index",
+    "sessions",
     "react",
     "models",
     "---Features---",
