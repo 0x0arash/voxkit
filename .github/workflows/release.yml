@@ -1,0 +1,111 @@
+name: npm release
+run-name: npm ${{ inputs.mode }} · ${{ github.ref_name }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Check signed packages or request a public npm release
+        type: choice
+        options: [check, publish]
+        default: check
+        required: true
+      confirmation:
+        description: For publish only, enter the full main commit SHA
+        type: string
+        required: false
+
+permissions: {}
+
+concurrency:
+  group: voxkit-npm-release
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    if: github.repository == '0x0arash/voxkit' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      attestations: read
+    outputs:
+      run: ${{ steps.ci.outputs.run }}
+      plan: ${{ steps.inspect.outputs.plan }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select successful CI for this exact commit
+        id: ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          set -euo pipefail
+          if [[ "$MODE" == publish && "$CONFIRMATION" != "$GITHUB_SHA" ]]; then
+            echo "::error::Confirm the exact main commit SHA"
+            exit 1
+          fi
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&head_sha=$GITHUB_SHA&status=success" --jq '[.workflow_runs[] | select(.event=="push" or .event=="workflow_dispatch")][0].id')
+          [[ "$run" =~ ^[0-9]+$ ]] || { echo "::error::Run Voxkit CI successfully on main first"; exit 1; }
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.ci.outputs.run }}
+          name: voxkit-packages
+          path: artifacts
+      - name: Verify signed subjects, dependencies and registry versions
+        id: inspect
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode }}
+        run: node tooling/build/preflight.mjs
+
+  publish:
+    needs: preflight
+    if: inputs.mode == 'publish' && inputs.confirmation == github.sha && needs.preflight.outputs.plan != '' && github.ref == 'refs/heads/main' && github.repository == '0x0arash/voxkit'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: npm
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.preflight.outputs.run }}
+          name: voxkit-packages
+          path: artifacts
+      - name: Recheck approved revision and all pending archives
+        working-directory: artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAN: ${{ needs.preflight.outputs.plan }}
+        run: |
+          set -euo pipefail
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]
+          read -ra entries <<< "$PLAN"
+          for item in "${entries[@]}"; do
+            [[ "$item" =~ ^[0-9a-f]{64}:voxkit-[a-z-]+-[0-9]+\.[0-9]+\.[0-9]+\.tgz$ ]]
+            printf '%s  %s\n' "${item%%:*}" "${item#*:}" | sha256sum --check --strict
+          done
+      - name: Publish verified tarballs using npm OIDC
+        working-directory: artifacts
+        env:
+          PLAN: ${{ needs.preflight.outputs.plan }}
+        run: |
+          set -euo pipefail
+          read -ra entries <<< "$PLAN"
+          for item in "${entries[@]}"; do
+            npm publish "./${item#*:}" --registry=https://registry.npmjs.org/ --access public --provenance --ignore-scripts
+          done
