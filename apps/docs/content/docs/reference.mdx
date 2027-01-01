@@ -1,0 +1,638 @@
+---
+title: Public API reference
+description: Signatures generated from the published TypeScript declarations.
+---
+
+Use the package names below for direct imports. The umbrella entry also re-exports the framework-independent features. Relative imports inside declarations refer to files within that package.
+
+## @voxkit/activity
+
+### Main entry
+
+```ts
+export interface ActivityFrame {
+    /** Duration in milliseconds, normalized RMS level and classifier verdict. */
+    duration: number;
+    level: number;
+    voice: boolean;
+}
+export interface ActivityAdapter {
+    open(events: {
+        signal: AbortSignal;
+        frame(frame: ActivityFrame): void;
+        error(error: Error): void;
+    }): Promise<() => void | Promise<void>>;
+}
+export interface SpeechSegment {
+    readonly start: number;
+    readonly end: number;
+}
+export interface ActivityOptions {
+    minSpeechMs?: number;
+    silenceMs?: number;
+    levelIntervalMs?: number;
+    onSpeechStart?(start: number): void;
+    onSpeechEnd?(segment: SpeechSegment): void;
+}
+export interface ActivityState {
+    readonly status: 'idle' | 'starting' | 'listening' | 'stopping' | 'error';
+    readonly speaking: boolean;
+    readonly level: number;
+    readonly segment: SpeechSegment | null;
+    readonly error: Error | null;
+}
+export declare function createVoiceActivity(adapter: ActivityAdapter, options?: ActivityOptions): {
+    getSnapshot: () => ActivityState;
+    getServerSnapshot: () => ActivityState;
+    subscribe(listener: () => void): () => void;
+    start: () => Promise<void>;
+    stop: () => Promise<void>;
+    dispose: () => Promise<void>;
+};
+export type VoiceActivity = ReturnType<typeof createVoiceActivity>;
+```
+
+## @voxkit/captions
+
+### Main entry
+
+```ts
+import type { TimedWord, Voice } from '@voxkit/core';
+export interface CaptionCue {
+    readonly text: string;
+    readonly start: number;
+    readonly end: number;
+    readonly words: readonly TimedWord[];
+}
+export interface CaptionOptions {
+    maxChars?: number;
+    maxSeconds?: number;
+    pauseSeconds?: number;
+}
+export declare function segmentCaptions(words: readonly TimedWord[], { maxChars, maxSeconds, pauseSeconds, }?: CaptionOptions): CaptionCue[];
+export declare function captionAt(cues: readonly CaptionCue[], seconds: number): {
+    cue: CaptionCue;
+    word: TimedWord | undefined;
+} | undefined;
+export declare function exportCaptions(cues: readonly CaptionCue[], format: 'srt' | 'vtt'): string;
+export interface LiveCaptionOptions extends CaptionOptions {
+    /** Cap retained finalized cues for long-running live views. */
+    maxCues?: number;
+}
+export interface CaptionState {
+    readonly cues: readonly CaptionCue[];
+    readonly draft: readonly CaptionCue[];
+    readonly partial: string;
+    readonly text: string;
+}
+/** Passive observer. Connect before capture to retain all committed batches. */
+export declare function createLiveCaptions(client: Voice, options?: LiveCaptionOptions): {
+    getSnapshot: () => CaptionState;
+    getServerSnapshot: () => CaptionState;
+    subscribe(listener: () => void): () => void;
+    connect(): void;
+    dispose(): void;
+};
+```
+
+## @voxkit/commands
+
+### Main entry
+
+```ts
+import type { Voice } from '@voxkit/core';
+import { type Interaction } from '@voxkit/core/interaction';
+type Key<S extends string> = S extends `:${infer K}*` ? K : S extends `:${infer K}` ? K : never;
+type Keys<S extends string> = S extends `${infer Head} ${infer Tail}` ? Key<Head> | Keys<Tail> : Key<S>;
+export type CommandParams<S extends string> = {
+    [K in Keys<S>]: string;
+};
+export type Commands<P extends string> = {
+    [K in P]: (params: CommandParams<K>) => void;
+};
+/** Compile once and invoke at most one handler per utterance. */
+export declare function createCommandMatcher<const P extends string>(commands: Commands<P>): (phrase: string) => P | undefined;
+export declare function createVoiceCommands<const P extends string>(client: Voice, commands: Commands<P>, onMatch?: (pattern: P | undefined) => void): Interaction;
+export {};
+```
+
+## @voxkit/core
+
+### Main entry
+
+```ts
+export interface TimedWord {
+    readonly text: string;
+    readonly start: number;
+    readonly end: number;
+    readonly join?: boolean;
+}
+export interface VoiceState {
+    readonly status: 'idle' | 'starting' | 'listening' | 'stopping' | 'error';
+    /** Latest committed batch and replaceable draft, in seconds. */
+    readonly words: readonly TimedWord[];
+    readonly draft: readonly TimedWord[];
+    readonly text: string;
+    readonly partial: string;
+    readonly error: Error | null;
+}
+export interface ModelState {
+    readonly status: 'unknown' | 'checking' | 'missing' | 'downloading' | 'cached' | 'error';
+    readonly progress: number;
+    readonly error: Error | null;
+}
+export interface Session {
+    start(): Promise<void>;
+    /** Flush final text and release capture, including after a failed start. */
+    stop(): Promise<void>;
+}
+export interface VoiceEvents {
+    signal: AbortSignal;
+    partial(text: string, words?: readonly TimedWord[]): void;
+    /** Complete committed transcript for this session. */
+    final(text: string, words?: readonly TimedWord[]): void;
+    error(reason: Error): void;
+}
+export interface VoiceAdapter {
+    open(events: VoiceEvents): Promise<Session>;
+    cached(): Promise<boolean>;
+    download(signal: AbortSignal, progress: (amount: number) => void): Promise<void>;
+}
+export interface SnapshotStore<S> {
+    getSnapshot(): S;
+    getServerSnapshot(): S;
+    subscribe(listener: () => void): () => void;
+}
+export interface VoiceModel extends SnapshotStore<ModelState> {
+    check(): Promise<boolean>;
+    download(): Promise<boolean>;
+    cancel(): void;
+}
+export interface Voice extends SnapshotStore<VoiceState>, Session {
+    model: VoiceModel;
+    fail(reason: unknown): void;
+    dispose(): Promise<void>;
+}
+export declare function createVoice(adapter: VoiceAdapter): Voice;
+export type { Interaction } from './interaction.js';
+```
+
+### @voxkit/core/interaction
+
+```ts
+import type { Voice, VoiceState } from './index.js';
+export interface Interaction {
+    start(): Promise<void>;
+    stop(): Promise<void>;
+    dispose(): Promise<void>;
+    isActive(): boolean;
+}
+interface Sink {
+    update(state: VoiceState, delta: string): void;
+    close?(): void;
+}
+export declare function interaction(client: Voice, open: () => Sink): Interaction;
+export {};
+```
+
+### @voxkit/core/store
+
+```ts
+export declare function store<T extends object>(initial: T): {
+    getSnapshot: () => T;
+    getServerSnapshot: () => T;
+    subscribe(listener: () => void): () => void;
+    update(patch: Partial<T>): void;
+};
+export declare function asError(reason: unknown): Error;
+```
+
+## @voxkit/devtools
+
+### Main entry
+
+```ts
+import type { Voice, VoiceState, ModelState } from '@voxkit/core';
+import type { VoiceActivity, ActivityState } from '@voxkit/activity';
+export type EventKind = 'session' | 'model' | 'partial' | 'final' | 'error' | 'activity' | 'command';
+export interface Diagnostic {
+    readonly kind: EventKind;
+    readonly at: number;
+    readonly detail: string;
+}
+export interface InspectorState {
+    readonly events: readonly Diagnostic[];
+    readonly status: VoiceState['status'];
+    readonly model: ModelState['status'];
+    readonly progress: number;
+    readonly activity: ActivityState['status'] | undefined;
+    readonly speaking: boolean;
+    readonly level: number;
+    readonly startupMs: number | null;
+    readonly firstPartialMs: number | null;
+    readonly firstFinalMs: number | null;
+    readonly paused: boolean;
+}
+export interface InspectorOptions {
+    activity?: VoiceActivity;
+    limit?: number;
+    includeText?: boolean;
+    now?: () => number;
+}
+/** Passive external store. No audio, network access, polling or persistent storage. */
+export declare function createVoiceInspector(client: Voice, options?: InspectorOptions): {
+    getSnapshot: () => InspectorState;
+    getServerSnapshot: () => InspectorState;
+    subscribe(listener: () => void): () => void;
+    connect(): void;
+    dispose(): void;
+    command(pattern: string | undefined): void;
+    clear(): void;
+    pause(): void;
+    resume(): void;
+};
+export type VoiceInspector = ReturnType<typeof createVoiceInspector>;
+export { mountDevtools } from './panel.js';
+```
+
+### panel.d.ts (supporting types)
+
+```ts
+import type { VoiceInspector } from './index.js';
+/** Mount an isolated view of a caller-owned, connected inspector. */
+export declare function mountDevtools(host: HTMLElement, inspector: VoiceInspector): () => void;
+```
+
+### @voxkit/devtools/react
+
+```ts
+import type { Voice } from '@voxkit/core';
+import { type InspectorOptions, type VoiceInspector } from './index.js';
+export interface VoiceDevtoolsProps extends InspectorOptions {
+    client: Voice;
+    onInspector?(inspector: VoiceInspector | null): void;
+}
+export declare function VoiceDevtools({ client, activity, limit, includeText, now, onInspector }: VoiceDevtoolsProps): import("react").DetailedReactHTMLElement<import("react").HTMLAttributes<HTMLDivElement>, HTMLDivElement>;
+```
+
+## @voxkit/forms
+
+### Main entry
+
+```ts
+import type { Voice } from '@voxkit/core';
+type Name<T> = Extract<keyof T, string>;
+type Result<T> = T | Promise<T>;
+export interface FormAdapter<T extends object> {
+    read<K extends Name<T>>(name: K): T[K];
+    write<K extends Name<T>>(name: K, value: T[K]): void;
+    focus?(name: Name<T>): void;
+    error?(name: Name<T>, message: string | null): void;
+    /** Check host rules after writing. Omit the name to validate the whole form. */
+    validate?(name?: Name<T>): Result<boolean>;
+}
+export interface VoiceField<Value> {
+    label?: string;
+    parse(text: string): Value;
+    /** Return a message to reject the candidate before writing. */
+    validate?(value: Value, signal: AbortSignal): Result<string | undefined>;
+}
+export type VoiceFields<T extends object, K extends Name<T>> = {
+    [P in K]: VoiceField<T[P]>;
+};
+export interface VoiceFormState<K extends string> {
+    readonly field: K;
+    readonly pending: boolean;
+    readonly error: string | null;
+    readonly confirming: boolean;
+}
+export interface VoiceFormOptions {
+    autoAdvance?: boolean;
+    /** Disable reserved English phrases for literal dictation. */
+    commands?: boolean;
+}
+export declare function createVoiceForm<T extends object, const K extends Name<T>>(client: Voice, adapter: FormAdapter<T>, fields: VoiceFields<NoInfer<T>, K>, options?: VoiceFormOptions): {
+    start(): Promise<void>;
+    isActive(): boolean;
+    getSnapshot: () => VoiceFormState<K>;
+    getServerSnapshot: () => VoiceFormState<K>;
+    subscribe(listener: () => void): () => void;
+    goTo: (field: K) => void;
+    next: () => boolean;
+    previous: () => boolean;
+    accept: (text: string) => Promise<boolean>;
+    requestSubmit: () => void;
+    confirmSubmit: (submit: () => Result<void>) => Promise<boolean>;
+    cancel: () => void;
+    stop(): Promise<void>;
+    dispose(): Promise<void>;
+};
+export {};
+```
+
+## @voxkit/input
+
+### Main entry
+
+```ts
+import type { Voice } from '@voxkit/core';
+import { type Interaction } from '@voxkit/core/interaction';
+export interface Selection {
+    value: string;
+    start: number;
+    end: number;
+}
+export interface VoiceInputOptions {
+    read(): Selection;
+    write(selection: Selection): void;
+    mode?: 'insert' | 'append' | 'replace';
+}
+export declare function insertSpeech(field: Selection, text: string): Selection;
+export declare function createVoiceInput(client: Voice, options: VoiceInputOptions): Interaction;
+/** Bind a native text control. Supply onValue for controlled React fields. */
+export declare function textField(get: () => HTMLInputElement | HTMLTextAreaElement | null, onValue?: (value: string) => void): VoiceInputOptions;
+```
+
+## @voxkit/react
+
+### Main entry
+
+```ts
+import { type FormAdapter, type VoiceFields, type VoiceFormOptions } from '@voxkit/forms';
+import type { VoiceActivity, ActivityState } from '@voxkit/activity';
+import { type LiveCaptionOptions, type CaptionState } from '@voxkit/captions';
+import { type VoiceInputOptions } from '@voxkit/input';
+import { type VoiceSearchOptions } from '@voxkit/search';
+import { type Commands } from '@voxkit/commands';
+import type { ReactElement, ReactNode } from 'react';
+import type { Voice, VoiceState, ModelState } from '@voxkit/core';
+export interface VoiceProviderProps {
+    client: Voice;
+    children?: ReactNode;
+    disposeOnUnmount?: boolean;
+}
+export declare function VoiceProvider({ client, children, disposeOnUnmount }: VoiceProviderProps): ReactElement;
+export declare function useVoiceClient(): Voice;
+export declare function useVoice(): VoiceState;
+export declare function useVoice<T>(select: (state: VoiceState) => T): T;
+export declare function useVoiceModel(): ModelState;
+export declare function useVoiceModel<T>(select: (state: ModelState) => T): T;
+export interface VoiceControl {
+    active: boolean;
+    start(): Promise<void>;
+    stop(): Promise<void>;
+}
+export declare function useVoiceInput(options: VoiceInputOptions): VoiceControl;
+export declare function useVoiceCommands<const P extends string>(commands: Commands<P>, onMatch?: (pattern: P | undefined) => void): VoiceControl;
+export declare function useVoiceSearch(options: VoiceSearchOptions): VoiceControl;
+/** The caller owns the activity client, which may be shared across components. */
+export declare function useVoiceActivity(client: VoiceActivity): ActivityState;
+export declare function useVoiceActivity<T>(client: VoiceActivity, select: (state: ActivityState) => T): T;
+/** Subscribe alongside any active voice interaction without owning capture. */
+export declare function useLiveCaptions(options?: LiveCaptionOptions): CaptionState;
+export declare function useVoiceForm<T extends object, const K extends Extract<keyof T, string>>(adapter: FormAdapter<T>, fields: VoiceFields<NoInfer<T>, K>, options?: VoiceFormOptions): {
+    field: K;
+    pending: boolean;
+    error: string | null;
+    confirming: boolean;
+    isActive(): boolean;
+    getSnapshot: () => import("@voxkit/forms").VoiceFormState<K>;
+    getServerSnapshot: () => import("@voxkit/forms").VoiceFormState<K>;
+    subscribe(listener: () => void): () => void;
+    goTo: (field: K) => void;
+    next: () => boolean;
+    previous: () => boolean;
+    accept: (text: string) => Promise<boolean>;
+    requestSubmit: () => void;
+    confirmSubmit: (submit: () => void | Promise<void>) => Promise<boolean>;
+    cancel: () => void;
+    dispose(): Promise<void>;
+    active: boolean;
+    start(): Promise<void>;
+    stop(): Promise<void>;
+};
+```
+
+## @voxkit/react-hook-form
+
+### Main entry
+
+```ts
+import type { FieldPath, FieldPathValue, FieldValues, UseFormReturn } from 'react-hook-form';
+import type { FormAdapter } from '@voxkit/forms';
+export type FormPaths<T extends FieldValues> = {
+    [P in FieldPath<T>]: FieldPathValue<T, P>;
+};
+export declare function reactHookForm<T extends FieldValues>(form: Pick<UseFormReturn<T>, 'getValues' | 'setValue' | 'setFocus' | 'setError' | 'clearErrors' | 'getFieldState' | 'trigger'>): FormAdapter<FormPaths<T>>;
+```
+
+## @voxkit/search
+
+### Main entry
+
+```ts
+import type { Voice } from '@voxkit/core';
+import { type Interaction } from '@voxkit/core/interaction';
+export interface VoiceSearchOptions {
+    onSearch(query: string, signal: AbortSignal): void;
+    onPreview?(query: string, signal: AbortSignal): void;
+    debounce?: number;
+}
+export declare function createVoiceSearch(client: Voice, options: VoiceSearchOptions): Interaction;
+```
+
+## @voxkit/testing
+
+### Main entry
+
+```ts
+import { type VoiceAdapter, type TimedWord } from '@voxkit/core';
+import { type ActivityAdapter, type ActivityOptions } from '@voxkit/activity';
+export type VoiceStep = ({
+    type: 'start' | 'stop';
+} | {
+    type: 'partial' | 'final' | 'speak';
+    text: string;
+    words?: readonly TimedWord[];
+} | {
+    type: 'error';
+    error: Error;
+}) & {
+    afterMs?: number;
+};
+export interface MockOptions {
+    cached?: boolean;
+    flush?: string;
+    download?: VoiceAdapter['download'];
+}
+/** Uses the real client lifecycle. final replaces the transcript, speak appends a phrase. */
+export declare function createVoiceMock(options?: MockOptions): {
+    client: import("@voxkit/core").Voice;
+    adapter: VoiceAdapter;
+    final: (value: string, words?: readonly TimedWord[]) => void;
+    speak: (value: string, words?: readonly TimedWord[]) => void;
+    partial: (value: string, words?: readonly TimedWord[]) => void;
+    error: (reason: Error) => void;
+    replay: (steps: readonly VoiceStep[], wait?: (ms: number) => Promise<void>) => Promise<void>;
+    advance: (ms: number) => void;
+    now: () => number;
+    failNextStart(reason?: DOMException): void;
+};
+/** Emit classified frames without an audio device, browser or WASM. */
+export declare function createActivityMock(options?: ActivityOptions): {
+    adapter: ActivityAdapter;
+    activity: {
+        getSnapshot: () => import("@voxkit/activity").ActivityState;
+        getServerSnapshot: () => import("@voxkit/activity").ActivityState;
+        subscribe(listener: () => void): () => void;
+        start: () => Promise<void>;
+        stop: () => Promise<void>;
+        dispose: () => Promise<void>;
+    };
+    speech: (ms: number, level?: number) => void;
+    silence: (ms: number) => void;
+};
+```
+
+## @voxkit/tinyasr
+
+### Main entry
+
+```ts
+import type { VoiceAdapter } from '@voxkit/core';
+import type { Language } from './languages.js';
+import type { StartOptions, AudioSource, TranscribeOptions, Config } from 'tinyasr-web';
+export { languages, type Language } from './languages.js';
+export interface TinyOptions extends StartOptions {
+    language: Language;
+    beam?: number;
+    instant?: boolean;
+}
+export declare function tinyasr({ language, beam, instant, ...capture }: TinyOptions): VoiceAdapter;
+export declare function transcribe(source: AudioSource, { language, ...options }: Omit<TranscribeOptions, 'lang'> & {
+    language: Language;
+}): Promise<import("tinyasr-web").Transcript>;
+/** Shared runtime configuration. Call before starting any TinyASR clients. */
+export declare function configureTinyASR(config: Config): Promise<void>;
+/** Global operations. Stop all TinyASR clients first. */
+export declare function releaseTinyASR(): Promise<void>;
+export declare function clearTinyASRCache(): Promise<void>;
+```
+
+### languages.d.ts (supporting types)
+
+```ts
+export declare const languages: readonly ["af", "am", "ar", "ar-DZ", "ar-EG", "ar-Gulf", "ar-IQ", "ar-LY", "ar-Levantine", "ar-MA", "ar-MR", "ar-SD", "ar-TN", "ar-YE", "as", "az", "ba", "be", "bg", "bn", "bs", "cs", "da", "de", "el", "en", "es", "et", "fa", "fi", "fr", "gu", "he", "hi", "hi-Deva", "hr", "hu", "hy", "id", "is", "it", "ja", "ja-Hira", "ja-Kana", "ka", "kk", "km", "kn", "ko", "ku-Kurmanji", "ku-Sorani", "ky", "lo", "lt", "lv", "mk", "ml", "mn", "mr", "mr-Deva", "ms", "my", "nl", "no-Bokmål", "no-Nynorsk", "or", "pa", "pl", "pt", "ro", "ru", "si", "sk", "sl", "sq", "sr", "sr_latn", "sv", "ta", "te", "tg", "th", "tk", "tr", "tt", "uk", "ur", "uz-Cyrl", "uz-Latin-Russian", "uz-Latn", "vi", "yue", "zh-Hans", "zh-Hant"];
+export type Language = typeof languages[number];
+```
+
+## voxkit
+
+### voxkit/activity
+
+```ts
+export * from '@voxkit/activity';
+```
+
+### voxkit/captions
+
+```ts
+export * from '@voxkit/captions';
+```
+
+### voxkit/commands
+
+```ts
+export * from '@voxkit/commands';
+```
+
+### voxkit/devtools/react
+
+```ts
+export * from '@voxkit/devtools/react';
+```
+
+### voxkit/devtools
+
+```ts
+export * from '@voxkit/devtools';
+```
+
+### voxkit/forms
+
+```ts
+export * from '@voxkit/forms';
+```
+
+### Main entry
+
+```ts
+export * from '@voxkit/core';
+export * from '@voxkit/input';
+export * from '@voxkit/commands';
+export * from '@voxkit/search';
+export * from '@voxkit/activity';
+export * from '@voxkit/captions';
+export * from '@voxkit/forms';
+```
+
+### voxkit/input
+
+```ts
+export * from '@voxkit/input';
+```
+
+### voxkit/react-hook-form
+
+```ts
+export * from '@voxkit/react-hook-form';
+```
+
+### voxkit/react
+
+```ts
+export * from '@voxkit/react';
+```
+
+### voxkit/search
+
+```ts
+export * from '@voxkit/search';
+```
+
+### voxkit/testing
+
+```ts
+export * from '@voxkit/testing';
+```
+
+### voxkit/tinyasr
+
+```ts
+export * from '@voxkit/tinyasr';
+```
+
+### voxkit/webrtc
+
+```ts
+export * from '@voxkit/webrtc';
+```
+
+## @voxkit/webrtc
+
+### Main entry
+
+```ts
+import type { ActivityAdapter, ActivityFrame } from '@voxkit/activity';
+export type VadMode = 0 | 1 | 2 | 3;
+/** 20 ms mono frames at 16 kHz. Reuse one classifier per stream. */
+export declare function createWebRTCDetector(mode?: VadMode): Promise<{
+    process(samples: Float32Array): ActivityFrame;
+    dispose: () => void;
+}>;
+export declare function webRTCActivity(options?: {
+    stream?: MediaStream;
+    microphone?: MediaTrackConstraints;
+    mode?: VadMode;
+}): ActivityAdapter;
+```

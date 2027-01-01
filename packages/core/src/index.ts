@@ -30,11 +30,11 @@ export interface Session {
 }
 
 export interface VoiceEvents {
-    signal: AbortSignal
-    partial(text: string, words?: readonly TimedWord[]): void
-    /** Complete committed transcript for this session. */
-    final(text: string, words?: readonly TimedWord[]): void
-    error(reason: Error): void
+  signal: AbortSignal
+  partial(text: string, words?: readonly TimedWord[]): void
+  /** Complete committed transcript for this session. */
+  final(text: string, words?: readonly TimedWord[]): void
+  error(reason: Error): void
 }
 
 export interface VoiceAdapter {
